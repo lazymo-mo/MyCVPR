@@ -1,0 +1,29 @@
+# LaTeX 编译中间产物
+*.aux
+*.bbl
+*.blg
+*.brf
+*.fls
+*.fdb_latexmk
+*.log
+*.out
+*.toc
+*.lof
+*.lot
+*.synctex.gz
+*.synctex(busy)
+*.xdv
+*.nav
+*.snm
+*.vrb
+
+# 编译输出（如需在仓库中保留成品 PDF，删除下面两行）
+*.pdf
+!figures/*.pdf
+
+# 系统 / 编辑器
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/
+*.swp

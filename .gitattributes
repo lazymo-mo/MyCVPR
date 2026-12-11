@@ -1,0 +1,4 @@
+# 统一换行符，避免不同系统协作时产生无意义改动
+* text=auto eol=lf
+*.pdf binary
+*.zip binary
