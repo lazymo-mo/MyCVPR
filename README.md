@@ -28,15 +28,24 @@
 
 ### Overleaf
 
-1. 打开项目后，点击左上角 **Menu**
-2. **Compiler** 选择 **XeLaTeX**
-3. **Main document** 选择 `SaliencyCN.tex`
-4. 点击 **Recompile**
+1. 上传项目后，确认主文件是 **`SaliencyCN.tex`**（中文版）或 `Saliency.tex`（英文版）
+2. 点 **Recompile** 即可
+
+本项目用 `.latexmkrc` 兜住了编译器：即使 Overleaf 的 Compiler 选项停在默认的 **pdfLaTeX**，实际执行的也是 `xelatex`。原理是把 `$pdflatex` 这个变量本身替换成 xelatex 命令——只在 `.latexmkrc` 里写 `$pdf_mode = 5` 是**无效**的，因为 Overleaf 会传 `-pdf` 参数覆盖它。
+
+若想从界面改：新版 Overleaf 没有 "Menu" 按钮，设置移到了**左侧边栏最底部的齿轮 ⚙**。
+
+用 pdfLaTeX 编译会报：
+
+```
+Critical Package ctex Error: CTeX fontset `fandol' is unavailable in current (ctex) mode.
+pdfTeX error (file unihei73): Font unihei73 at 723 not found
+```
 
 ### 本地编译
 
 ```bash
-latexmk -xelatex SaliencyCN.tex
+latexmk SaliencyCN.tex          # 读 .latexmkrc，自动用 xelatex
 ```
 
 或手动执行：
