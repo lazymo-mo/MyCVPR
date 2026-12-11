@@ -81,7 +81,9 @@ git push -u origin feat/你的名字-摘要部分
 ```
 
 然后在 GitHub 上发起 **Pull Request**，由维护者审核合并。
-如果只是小改动（错别字、标点），也可以直接提交到 `main` 分支，但请先 `git pull`。
+
+> `main` 分支已开启保护：**任何人（包括管理员之外的协作者）都必须通过 PR 合并，且需 1 人批准**，禁止强推和删分支。
+> 所以直接 `git push origin main` 会失败，这是预期行为，请按上面的分支流程操作。
 
 > 建议：多人协作时按「文件/章节」分工，例如一人负责 Introduction、一人负责 Experiments，减少冲突。
 
