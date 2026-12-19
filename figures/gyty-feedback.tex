@@ -1,0 +1,26 @@
+% 以文首模拟情境说明同一会话的状态变化。框线突出当前步骤改动的字段。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt, font=\sffamily\fontsize{8.6}{10}\selectfont,
+  every node/.style={align=center,text=ink,inner sep=0pt},
+  cell/.style={minimum width=49pt,minimum height=17.5pt,fill=ink!5,rounded corners=1.8pt},
+  edit/.style={cell,draw=jade,line width=.8pt,fill=jade!7,text=jade},
+  arr/.style={draw=rulegray,line width=.65pt,-{Stealth[length=3.2pt,width=3.2pt]}}]
+  \foreach \xx/\what in {76/带入识别,143/纠正感受,210/改选练习}{
+    \node at (\xx,88) {\textbf{\what}};
+    \draw[ink!80,line width=.7pt] (\xx-25,79)--(\xx+25,79);
+  }
+  \foreach \yy/\name in {65/原始判断,39/当前感受,13/练习方案}{
+    \node[anchor=west,text=rulegray] at (0,\yy) {\name};
+  }
+  \draw[rulegray,densely dashed,line width=.68pt] (51,65)--(235,65);
+  \node[fill=white,inner xsep=5pt,text=rulegray] at (143,65) {偏负向（原始记录保留）};
+  \node[cell] (a) at (76,39) {偏负向};
+  \node[edit] (b) at (143,39) {\textbf{紧张}};
+  \node[cell] (c) at (210,39) {紧张};
+  \node[cell] (d) at (76,13) {声音休息};
+  \node[edit] (e) at (143,13) {\textbf{感官引导}};
+  \node[edit] (f) at (210,13) {\textbf{任务拆解}};
+  \draw[arr] (a)--(b); \draw[arr] (b)--(c);
+  \draw[arr] (d)--(e); \draw[arr] (e)--(f);
+\end{tikzpicture}%
+}

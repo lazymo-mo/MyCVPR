@@ -1,0 +1,28 @@
+% 图中的脉冲只示意有声区间，不表示实测振幅。停顿段按 30 pt/s 绘制。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,
+  font=\sffamily\fontsize{8.7}{10}\selectfont,
+  every node/.style={align=center,inner sep=0pt,text=ink}]
+  \fill[ink!5] (0,52) rectangle (76,88);
+  \fill[rulegray!9] (76,52) rectangle (136,88);
+  \fill[jade!7] (136,52) rectangle (236,88);
+  \node[font=\sffamily\bfseries\small] at (38,98) {交代安排};
+  \node[text=rulegray] at (106,98) {停顿 2.0 秒};
+  \node[font=\sffamily\bfseries\small,text=jade] at (186,98) {补充担忧};
+  \draw[rulegray!65,thin] (0,70) -- (236,70);
+  \foreach \amp [count=\j from 0] in {1,3,7,9,4,6,3,1,2,5,10,14,8,11,5,2,1,3,7,4,3,6,11,7,3,1,2,6,9,5,8,4,2,1,1}{
+    \draw[ink,line cap=round,line width=1.28pt] ({3+2.08*\j},{70-\amp}) -- ++(0,{2*\amp});}
+  \foreach \amp [count=\j from 0] in {1,3,5,6,12,7,4,5,3,1,2,7,10,8,13,6,3,2,5,3,7,3,1,1,2,3,6,9,6,4,11,14,8,10,6,2,4,9,7,4,2,5,7,5,4,2,1,1}{
+    \draw[jade,line cap=round,line width=1.28pt] ({138+2.02*\j},{70-\amp}) -- ++(0,{2*\amp});}
+  \draw[rulegray!70,line width=.45pt] (76,52)--(76,88) (136,52)--(136,88);
+  \draw[rust,line width=.8pt,dash pattern=on 2pt off 1.5pt] (124,88) -- (124,31);
+  \fill[rust!10] (0,24) rectangle (124,43);
+  \draw[rulegray!50,thin,dashed] (136,24) rectangle (235.6,43);
+  \node[text=rust] at (62,33.5) {等待 1.6 秒后收句};
+  \node[text=rulegray] at (186,33.5) {本轮未收录};
+  \draw[rust,line width=1.4pt] (124,24) -- (124,43);
+  \fill[jade!10] (0,0) rectangle (236,19);
+  \draw[jade,line width=1.4pt] (0,0)--(0,19);
+  \node[text=jade] at (118,9.5) {等待上限 2.8 秒，两部分合为同一语段};
+\end{tikzpicture}%
+}

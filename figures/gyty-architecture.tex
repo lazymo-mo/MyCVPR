@@ -1,0 +1,40 @@
+% 上排展示本机推理，下排展示本人核对后的练习会话。手动自述不经过 C2。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.9}{11.5}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ stage/.style={anchor=west,font=\sffamily\bfseries\fontsize{9.8}{12}\selectfont},
+ process/.style={minimum width=82pt,minimum height=39pt,draw=ink!72,fill=ink!4,line width=.6pt,rounded corners=2pt},
+ practice/.style={process,draw=jade!90,fill=jade!5},
+ arrow/.style={draw=ink,line width=.78pt,line join=round,-{Stealth[length=4pt,width=3.7pt]}},
+ user/.style={arrow,draw=rust,dash pattern=on 2.7pt off 1.7pt},
+ entry/.style={minimum width=82pt,minimum height=15pt,draw=ink!70,fill=ink!4,rounded corners=1.5pt}]
+ \node[stage] at (0,156) {语段采集与情绪量化};
+ \draw[ink!63,line width=.65pt] (99,156)--(498,156);
+ \node[entry] (file) at (41,135) {音视频导入};
+ \node[entry] (live) at (41,116) {实时观察};
+ \node[entry] (voice) at (41,97) {语音陪伴};
+ \node[process] (feature) at (145,116) {\textbf{多模态特征提取}\\[2pt]按可用模态处理};
+ \node[process] (c2) at (249,116) {\textbf{C2 情绪识别}\\[2pt]输出方向或暂缓};
+ \node[process] (s) at (353,116) {\textbf{情绪量化}\\[2pt]支持分数与分歧};
+ \node[process] (display) at (457,116) {\textbf{识别结果展示}\\[2pt]查看并选择语段};
+ \draw[ink,line width=.72pt] (file.east)--(93,135)--(93,97)--(voice.east);
+ \draw[arrow] (live.east)--(feature.west);
+ \fill[ink] (93,116) circle[radius=1.3pt];
+ \foreach \a/\b in {feature/c2,c2/s,s/display} \draw[arrow] (\a.east)--(\b.west);
+
+ \node[stage,text=jade] at (0,74) {本人核对与调节};
+ \node[process,draw=rust!82,fill=rust!5,text=rust] (own) at (41,39) {\textbf{用户直接自述}\\[2pt]可跳过采集};
+ \node[practice] (confirm) at (145,39) {\textbf{用户确认与纠正}\\[2pt]确定当前感受};
+ \node[practice] (recommend) at (249,39) {\textbf{自适应调节推荐}\\[2pt]结合感受与偏好};
+ \node[practice] (execute) at (353,39) {\textbf{练习执行与调整}\\[2pt]按当前计划进行};
+ \node[practice] (review) at (457,39) {\textbf{复测与反馈}\\[2pt]前后自评与体验};
+ \draw[arrow,rounded corners=3pt] (display.south)--(457,75)--node[fill=white,inner xsep=6pt] {用户选定语段后，仅传递经校验的摘要} (145,75)--(confirm.north);
+ \draw[user] (own.east)--(confirm.west);
+ \foreach \a/\b in {confirm/recommend,recommend/execute,execute/review}
+   \draw[arrow,draw=jade] (\a.east)--(\b.west);
+ \foreach \xx/\name/\act in {249/recommend/手动改选,353/execute/缩小任务或跳步,457/review/填写或跳过}{
+   \node[anchor=north,text=rust,font=\sffamily\fontsize{8.3}{9}\selectfont] at (\xx,7) {\act};
+   \draw[user] (\xx,9)--(\name.south);
+ }
+\end{tikzpicture}%
+}
