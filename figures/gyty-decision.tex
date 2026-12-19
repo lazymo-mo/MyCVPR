@@ -1,0 +1,45 @@
+% !TEX root = ../SaliencyCN.tex
+% 复核遵循 decision.choose 的提前返回顺序。R4 在负转正收益计算前返回。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.9}{11}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ band/.style={font=\sffamily\bfseries\fontsize{9.8}{11.2}\selectfont,anchor=west},
+ gate/.style={draw=ink!75,fill=ink!3,rounded corners=2pt,minimum height=66pt,line width=.65pt},
+ pass/.style={draw=ink,line width=.8pt,-{Stealth[length=4pt,width=4pt]}},
+ fail/.style={pass,draw=rust},
+ note/.style={font=\sffamily\fontsize{8.25}{10.25}\selectfont,text=rust,fill=white,inner sep=1.5pt}]
+ \node[band] at (0,161) {初判与共识};
+ \node[band] at (158,161) {条件复核\quad \textnormal{通过或不适用时向右继续}};
+ \node[band,text=jade] at (435,161) {接受改判};
+ \draw[ink,line width=.9pt] (0,151)--(139,151) (158,151)--(416,151);
+ \draw[jade,line width=.9pt] (435,151)--(510,151);
+ \draw[draw=ink!80,fill=ink!3,line width=.7pt] (0,106)--(25,134)--(50,106)--(25,78)--cycle;
+ \node at (25,106) {\textbf{T 有效？}};
+ \node[gate,minimum width=71pt] (c) at (103.5,106)
+  {\textbf{形成新候选？}\\[5pt]L、H、HT\\[2pt]首选一致\\[2pt]且 $c\ne t$};
+ \node[gate,minimum width=75pt] (n) at (195.5,106)
+  {\textbf{N\quad 转中性}\\[5pt]$U_0>0$\\[2pt]或 $\pi_t\le\theta$\\[2pt]保留改判资格};
+ \node[gate,minimum width=75pt] (a) at (287,106)
+  {\textbf{A\quad 缺音频}\\[5pt]LT、HT 均须\\[2pt]严格领先\\[2pt]$\Gamma(c)>0$};
+ \node[gate,minimum width=75pt] (p) at (378.5,106)
+  {\textbf{P\quad 负转正}\\[5pt]准确率与宏平均\\[2pt]F1 收益均为正\\[2pt]$g_A>0,\ g_F>0$};
+ \node[gate,minimum width=75pt,draw=jade,fill=jade!6] (ok) at (472.5,106)
+  {\textbf{采用 $c$ 与 HT}\\[5pt]R6\quad 负转正\\[2pt]R7\quad 其余\\[2pt]通过的候选};
+ \draw[pass] (50,106)--node[above=4pt] {是} (c.west);
+ \draw[pass] (c.east)--node[above=4pt] {是} (n.west);
+ \draw[pass] (n.east)--(a.west);
+ \draw[pass] (a.east)--(p.west);
+ \draw[pass,draw=jade] (p.east)--(ok.west);
+ \node[gate,minimum height=29pt,minimum width=50pt,draw=rulegray,fill=rulegray!5] (stop) at (25,14.5) {\textbf{R0}\\[1pt]暂缓判断};
+ \draw[pass,draw=rulegray] (25,78)--node[note,text=rulegray] {否} (stop.north);
+ \draw[rust,line width=.66pt,rounded corners=2pt,fill=rust!5] (68,0) rectangle (416,29);
+ \node[text=rust] at (242,14.5) {\textbf{保留教师初判 $t$}\quad 返回 T 的三类分数，记录首次停止的原因};
+ \draw[fail] (c.south)--node[note] {R1\quad 否} (103.5,29);
+ \draw[fail] (n.south)--node[note] {R2\quad 未通过} (195.5,29);
+ \draw[fail] (a.south)--node[note] {R3\quad 其他未通过\\R4\quad 负转正未通过} (287,29);
+ \draw[fail] (p.south)--node[note] {R5\quad 未通过} (378.5,29);
+ \draw[pass,draw=jade] (ok.south)--(472.5,29);
+ \node[gate,minimum height=29pt,minimum width=75pt,draw=jade,fill=jade!6] at (472.5,14.5)
+  {展示 HT 中\\[1pt]候选类的分数};
+\end{tikzpicture}%
+}

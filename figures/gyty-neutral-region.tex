@@ -1,0 +1,39 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.65}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{8.9}{10.5}\selectfont},
+ link/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={link,-{Stealth[length=3.6pt,width=3.5pt]}},
+ tip/.style={arr,draw=jade},
+ metainput/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ % 完整输入 t=-1。画布 x=26+193*pi_t, y=24+135*pi_0。
+ \fill[ink!8] (26,24)--(219,24)--(26,159)--cycle;
+ \fill[jade!15] (26,36.442)--(151.88,70.95)--(26,159)--cycle;
+ \fill[rust!19] (165.22,24)--(219,24)--(165.22,61.62)--cycle;
+ \draw[link] (26,159)--(219,24);
+ \draw[draw=jade,line width=1pt] (26,36.442)--(151.88,70.95);
+ \draw[draw=rust,line width=.9pt,dash pattern=on 2.6pt off 1.8pt] (165.22,24)--(165.22,89);
+ \draw[arr] (26,24)--(235,24);
+ \draw[arr] (26,24)--(26,171);
+ \node at (15,166) {$\pi_0$};
+ \node at (234,12) {$\pi_t$};
+ \node at (18,17) {$0$}; \node at (18,157) {$1$}; \node at (218,15) {$1$};
+ \node[text=rust] at (165.22,14) {$\theta$};
+ \node[text=jade] at (66,93) {\textbf{正收益}\\[1.8pt]保留中性};
+ \node[text=ink] at (94,38) {\textbf{受保护的中性候选}};
+ \node[rotate=15.3,text=jade,fill=white,inner sep=.6pt] at (79,51) {$U_0=0$};
+ \node[note,rotate=-35] at (91,121) {$\pi_t+\pi_0=1$};
+ \draw[link,draw=rust] (185,33)--(200,59)--(215,59);
+ \node[text=rust] at (213,69) {回到 T};
+ \draw[link,draw=ink!70] (158.09,53.35)--(130,75)--(130,108);
+ \node[anchor=south,align=left] at (130,110) {\textbf{第一组}\\[1.6pt]$\pi_t=0.6844$};
+ \fill[ink] (158.09,53.35) circle[radius=2.15pt];
+ \draw[draw=rust,line width=.72pt] (165.40,49.01)--(183,81)--(183,103);
+ \draw[draw=rust,fill=white,line width=1pt] (163.3,46.91) rectangle ++(4.2,4.2);
+ \node[anchor=south,align=left,text=rust] at (195,105) {\textbf{第二组}\\[1.6pt]$\pi_t=0.7223$};
+\end{tikzpicture}%
+}

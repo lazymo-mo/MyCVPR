@@ -1,0 +1,33 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.65}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{8.9}{10.5}\selectfont},
+ link/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={link,-{Stealth[length=3.6pt,width=3.5pt]}},
+ tip/.style={arr,draw=jade},
+ metainput/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[emph,anchor=west] at (0,156) {示例\quad 缺音频，保留画面与文字};
+ \draw[ink!75] (0,147)--(241,147);
+ \foreach \xx/\key/\lab in {28/a/声音,89/v/人脸,150/x/文字,211/f/上下文}{
+  \node at (\xx,135) {\lab\enspace $\mathbf f_{\key}$};
+  \draw[arr] (\xx,126)--(\xx,115);
+ }
+ \draw[draw=rulegray,fill=rulegray!7,dash pattern=on 2pt off 1.5pt] (0,91) rectangle (56,115);
+ \node[note] at (28,103) {零向量};
+ \foreach \xx/\key in {89/v,150/x,211/f}{
+  \node[accent,minimum width=56pt,minimum height=24pt] at (\xx,103) {标准化 $\widetilde{\mathbf f}_{\key}$};
+ }
+ \draw[ink,line width=.65pt] (0,85)--(0,81)--(239,81)--(239,85);
+ \draw[arr] (71,81)--(71,67);
+ \node[box,minimum width=142pt,minimum height=25pt] (blk) at (71,54.5) {特征块\quad $4\times 1\,024=4\,096$};
+ \node[box,minimum width=87pt,minimum height=25pt] (bits) at (195.5,54.5) {标记\quad $(0,1,1,1)$};
+ \draw[arr] (195.5,81)--(bits.north);
+ \draw[link] (71,42)--(71,35)--(195.5,35)--(195.5,42);
+ \draw[arr] (118,35)--(118,26);
+ \node[accent,minimum width=239pt,minimum height=26pt] at (119.5,13) {$4\,100$ 维向量 $\mathbf h$\quad$\longrightarrow$\quad 线性变换\quad$\longrightarrow$\quad $\mathbf p^H$};
+\end{tikzpicture}%
+}

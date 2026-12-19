@@ -1,0 +1,34 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.65}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{8.9}{10.5}\selectfont},
+ link/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={link,-{Stealth[length=3.6pt,width=3.5pt]}},
+ tip/.style={arr,draw=jade},
+ metainput/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \foreach \xx/\tag in {62/负向,130/中性,198/正向}
+  \node[emph] at (\xx,131) {\tag};
+ \draw[ink,line width=.8pt] (0,121)--(232,121);
+ \foreach \yy/\name in {106/L,81/H,56/T,28/HT}
+  \node[emph,anchor=west] at (2,\yy) {\name};
+ \foreach \yy/\aa/\bb/\cc/\winner in {106/0.10/0.20/0.70/3,81/0.10/0.40/0.50/3,56/0.50/0.40/0.10/1,28/0.30/0.40/0.30/2}{
+   \foreach \xx/\vl/\k in {62/\aa/1,130/\bb/2,198/\cc/3}{
+    \fill[rulegray!8] (\xx-30,\yy-9) rectangle ++(60,18);
+    \ifnum\winner=\k
+      \fill[jade!26] (\xx-30,\yy-9) rectangle ++({60*\vl},18);
+      \draw[jade,line width=.8pt] (\xx-30,\yy-9) rectangle ++(60,18);
+      \node[emph,text=jade] at (\xx,\yy) {\vl};
+    \else
+      \fill[ink!15] (\xx-30,\yy-9) rectangle ++({60*\vl},18);
+      \node at (\xx,\yy) {\vl};
+    \fi
+   }
+ }
+ \draw[rulegray!75,dash pattern=on 2pt off 2pt,line width=.7pt] (0,42)--(232,42);
+ \node[text=rust] at (116,4) {正向只抵消了负向优势，仍落后中性 $0.10$};
+\end{tikzpicture}%
+}

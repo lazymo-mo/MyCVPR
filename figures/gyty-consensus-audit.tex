@@ -1,0 +1,51 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.65}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{8.9}{10.5}\selectfont},
+ link/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={link,-{Stealth[length=3.6pt,width=3.5pt]}},
+ tip/.style={arr,draw=jade},
+ metainput/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \foreach \xx/\endx/\lab in {0/204/B\quad 形成共识候选,219/424/C\quad 仅复核转中性,440/509/C2\quad 继续复核}{
+  \node[emph,anchor=west] at (\xx,169) {\lab};
+  \draw[ink,line width=.9pt] (\xx,159)--(\endx,159);
+ }
+ \node[box,minimum width=55pt,minimum height=39pt] (in) at (27.5,119) {有效记录\\[3pt]\textbf{30\,976}};
+ \node[box,minimum width=62pt,minimum height=39pt] (l) at (101,119) {L、H 同向\\且异于 T\\[2pt]\textbf{8\,671}};
+ \node[accent,minimum width=57pt,minimum height=39pt] (ht) at (175.5,119) {HT 支持\\新方向\\[2pt]\textbf{4\,774}};
+ \draw[arr] (in.east)--(l.west);
+ \draw[arr] (l.east)--(ht.west);
+ \node[box,minimum width=53pt,minimum height=39pt] (n) at (245.5,119) {转为中性\\[3pt]\textbf{2\,893}};
+ \node[accent,minimum width=70pt,minimum height=54pt] (sum) at (320,119)
+  {收益正\enspace 263\\[2pt]受保护\enspace 1\,871\\[2pt]\textbf{合计 2\,134}};
+ \draw[arr] (ht.east)--(n.west); \draw[tip] (n.east)--(sum.west);
+ \node[accent,minimum width=55pt,minimum height=39pt] (c) at (396.5,119) {C 放行\\[3pt]\textbf{4\,015}};
+ \draw[tip] (sum.east)--(c.west);
+ \node[accent,minimum width=69pt,minimum height=39pt] (c2) at (474.5,119) {C2 放行\\[3pt]\textbf{3\,472}};
+ \draw[tip] (c.east)--(c2.west);
+ \node[box,minimum width=108pt,minimum height=35pt,draw=rulegray,fill=white] (rest) at (316,34) {其余方向直接放行\\[2pt]\textbf{1\,881}};
+ \draw[arr] (211.5,119)--(211.5,34)--(rest.west);
+ \fill[ink] (211.5,119) circle[radius=1.4pt];
+ \draw[tip] (rest.east)-|(c.south);
+ \node[box,draw=rust,fill=rust!5,minimum width=80pt,minimum height=38pt,text=rust] (exit1) at (42,34)
+  {轻量侧未提议\\[2pt]\textbf{22\,305}};
+ \draw[arr,draw=rust] (62.5,119)--(62.5,53);
+ \fill[rust] (62.5,119) circle[radius=1.35pt];
+ \node[box,draw=rust,fill=rust!5,minimum width=80pt,minimum height=38pt,text=rust] (exit2) at (139.5,34)
+  {HT 不支持\\[2pt]\textbf{3\,897}};
+ \draw[arr,draw=rust] (139.5,119)--(139.5,53);
+ \fill[rust] (139.5,119) circle[radius=1.35pt];
+ \node[text=rust] (veto) at (285,73) {中性复核否决\enspace\textbf{759}};
+ \draw[arr,draw=rust] (278.5,119)--(278.5,81);
+ \fill[rust] (278.5,119) circle[radius=1.35pt];
+ \node[box,draw=rust,fill=rust!5,minimum width=69pt,minimum height=38pt,text=rust] (last) at (474.5,34)
+  {新增否决\\[2pt]\textbf{543}};
+ \draw[arr,draw=rust] (432,119)--(432,34)--(last.west);
+ \fill[rust] (432,119) circle[radius=1.35pt];
+ \node[note,anchor=west] at (1,2) {未提议中，轻量侧缺证据 8 次、L 与 H 分歧 11\,726 次、两者均同意 T 10\,571 次。};
+\end{tikzpicture}%
+}

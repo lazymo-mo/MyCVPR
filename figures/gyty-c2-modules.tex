@@ -1,0 +1,53 @@
+% !TEX root = ../SaliencyCN.tex
+% 分开的表征路径。L、H 读同一主干，T 读取同一语段的授权输入。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.9}{11.2}\selectfont,
+ every node/.style={text=ink,inner sep=0pt,align=center},
+ title/.style={anchor=west,font=\sffamily\bfseries\fontsize{9.7}{12}\selectfont},
+ unit/.style={draw=ink!75,fill=ink!3,rounded corners=2pt,minimum width=105pt,minimum height=34pt,line width=.6pt},
+ route/.style={draw=ink!90,line width=.76pt,line join=round},
+ arr/.style={route,-{Stealth[length=4.2pt,width=4pt]}},
+ meta/.style={draw=rulegray,line width=.64pt,dash pattern=on 2.6pt off 1.9pt,rounded corners=2pt},
+ tinytext/.style={font=\sffamily\fontsize{8.2}{10.2}\selectfont,text=rulegray}]
+ \foreach \a/\b/\what in {0/66/允许输入,90/300/特征提取与融合,326/418/分支读出,442/507/决策模块}{
+  \node[title] at (\a,205) {\what};
+  \draw[ink,line width=.9pt] (\a,196)--(\b,196);
+ }
+ \node[unit,minimum width=66pt,minimum height=110pt,fill=white] (x) at (33,115)
+  {\textbf{语段 $I$}\\[4pt]条件 $d$\\[6pt]声音 $a$\\[3pt]画面 $v$\\[3pt]文字 $x$\\[6pt]按 $\mathcal A_d$ 筛选};
+ \node[unit] (a) at (142.5,159) {\textbf{音频}\quad 16\,kHz\\[2pt]八窗采样与 HuBERT};
+ \node[unit] (v) at (142.5,115) {\textbf{视觉}\quad 字幕遮盖\\[2pt]人脸裁剪与 CLIP};
+ \node[unit] (w) at (142.5,71) {\textbf{文字}\quad 参考或转写\\[2pt]分词与词元嵌入};
+ \node[unit,minimum width=84pt,minimum height=122pt,draw=jade,fill=jade!5] (lm) at (258,115)
+  {\textbf{Light-MER}\\[2pt]Qwen3-0.6B\\[5pt]\textcolor{jade}{\rule{64pt}{.45pt}}\\[4pt]声画投影\\[3pt]联合声画向量\\[3pt]文本上下文\\[6pt]\textbf{共享表征}};
+ \node[unit,minimum width=92pt,minimum height=47pt] (l) at (372,148)
+  {\textbf{L\quad 直接分类}\\[2pt]标签词元合并\\[1pt]三类归一化};
+ \node[unit,minimum width=92pt,minimum height=47pt] (h) at (372,82)
+  {\textbf{H\quad 冻结线性头}\\[2pt]四组特征与标记\\[1pt]$4\,100\to3$};
+ \node[unit,minimum height=35pt] (omni) at (142.5,24)
+  {\textbf{Qwen2.5-Omni-3B}\\[2pt]多模态与桌面特征};
+ \node[unit,minimum width=84pt,minimum height=35pt] (joint) at (258,24)
+  {\textbf{按 $S_T$ 选取}\\[2pt]联合头与桌面头};
+ \node[unit,minimum width=92pt,minimum height=35pt] (t) at (372,24)
+  {\textbf{T\quad 复合教师}\\[2pt]按可用模态加权};
+ \node[unit,minimum height=165pt,minimum width=65pt,draw=jade,fill=jade!5] (out) at (474.5,93.5)
+  {\textbf{分支分数}\\[4pt]$\mathbf p^L,\mathbf p^H,\mathbf p^T$\\[10pt]$\downarrow$\\[6pt]\textbf{共识候选}\\[6pt]$\downarrow$\\[6pt]\textbf{条件复核}\\[6pt]$\downarrow$\\[6pt]方向与分数};
+ \draw[route] (x.east)--(78,115) (78,24)--(78,159);
+ \foreach \name/\yy in {a/159,v/115,w/71,omni/24}{
+  \draw[arr] (78,\yy)--(\name.west);
+  \draw[arr] (\name.east)--(216,\yy);
+ }
+ \foreach \yy in {71,115} \fill[ink] (78,\yy) circle[radius=1.25pt];
+ \foreach \name/\yy in {l/148,h/82,t/24}{
+  \draw[arr] (300,\yy)--(\name.west);
+  \draw[arr,draw=jade] (\name.east)--(442,\yy);
+ }
+ \draw[meta,-{Stealth[length=3.8pt,width=3.5pt]}] (lm.north)--(258,186)--(474.5,186)--(out.north);
+ \node[tinytext,fill=white,inner xsep=5pt] at (371,186) {轻量侧实际模态 $S_L$};
+ \draw[meta,-{Stealth[length=3.8pt,width=3.5pt]}] (x.south)--(33,-5)--(474.5,-5)--(out.south);
+ \draw[meta] (joint.south)--(258,-5);
+ \fill[rulegray] (258,-5) circle[radius=1.2pt];
+ \node[tinytext,fill=white,inner xsep=5pt] at (143,-5) {请求条件 $d$};
+ \node[tinytext,fill=white,inner xsep=5pt] at (371,-5) {教师实际模态 $S_T$};
+\end{tikzpicture}%
+}

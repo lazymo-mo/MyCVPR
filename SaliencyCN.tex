@@ -3,9 +3,19 @@
 \documentclass[final]{cvpr}
 \usepackage[UTF8,linespread=1.22]{ctex}
 \usepackage{amsmath,amssymb,graphicx,booktabs,tabularx}
+\usepackage{algorithm}
+\usepackage[noend]{algpseudocode}
+\floatname{algorithm}{算法}
+\algrenewcommand{\algorithmicrequire}{\textbf{输入}}
+\algrenewcommand{\algorithmicensure}{\textbf{输出}}
+\algrenewcommand{\algorithmicif}{\textbf{若}}
+\algrenewcommand{\algorithmicthen}{\textbf{则}}
+\algrenewcommand{\algorithmicreturn}{\textbf{返回}}
+\algrenewcommand{\algorithmicindent}{1.2em}
+\algrenewcommand{\alglinenumber}[1]{\scriptsize\textcolor{rulegray}{#1}}
 \usepackage{xcolor,tikz}
 \usetikzlibrary{arrows.meta,calc,positioning}
-\usepackage{balance}
+\usepackage{flushend}
 \definecolor{ink}{HTML}{18364B}
 \definecolor{jade}{HTML}{116B67}
 \definecolor{rust}{HTML}{98481C}
@@ -247,8 +257,9 @@ Gross 将情绪调节分为识别、策略选择与实施等阶段\cite{gross201
  \label{fig:feedback}
 \end{figure}
 
-\balance
 练习结束时，系统将评分和主观反馈关联到本轮练习，保留原语段的识别记录。用户可以反馈“有帮助”或“没有变化”，也可跳过复测。这样，即使两次练习的前后分差相同，也能分别保留用户对活动的体验。
+
+\input{sections/c2-derivations}
 
 {\small
 \bibliographystyle{ieee}
