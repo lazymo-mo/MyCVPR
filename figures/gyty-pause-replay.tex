@@ -1,0 +1,39 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ dash/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[emph,anchor=west] at (0,143) {首段人声};
+ \node[emph,anchor=west] at (74,143) {停顿后的时间（秒）};
+ \draw[ink!50] (0,133)--(236,133);
+ \foreach \x/\t in {76/0,107/1,138/2,169/3,200/4,231/5}{
+   \draw[ink!13] (\x,34)--(\x,114);
+   \node[note] at (\x,123) {\t};}
+ \foreach \y/\a/\b/\fin/\txt in {101/常规/37/198.016/3.936,71/常规/38/126.592/1.632,41/耐心/38/235.712/5.152}{
+   \node[anchor=west] at (0,\y) {\a\,\b\,块};
+   \fill[ink!65] (57,\y-4.4) rectangle (76,\y+4.4);
+   \fill[ink!10] (76,\y-4.4) rectangle (\fin,\y+4.4);
+   \ifnum\y=71
+     \draw[rust,densely dashed] (138.496,\y-4.4) rectangle (148.416,\y+4.4);
+   \else
+     \fill[jade] (138.496,\y-4.4) rectangle (148.416,\y+4.4);
+   \fi
+   \draw[rust,line width=1.5pt] (\fin,\y-7)--(\fin,\y+7);
+   \node[text=rust,anchor=north east] at (\fin+1,\y-7) {\txt};}
+ \fill[ink!65] (0,2) rectangle (11,10);
+ \node[anchor=west] at (15,6) {开头};
+ \fill[jade] (50,2) rectangle (61,10);
+ \node[anchor=west] at (65,6) {续说};
+ \draw[rust,densely dashed] (101,2) rectangle (112,10);
+ \node[anchor=west] at (116,6) {未收进本句};
+ \draw[rust,line width=1.5pt] (192,0)--(192,12);
+ \node[anchor=west] at (198,6) {收句};
+\end{tikzpicture}%
+}

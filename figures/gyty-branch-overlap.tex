@@ -1,0 +1,37 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ dash/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[anchor=west,emph] at (0,166) {三分支命中组合};
+ \node[anchor=east,note] at (236,166) {开发集共 192 次判断};
+ \foreach \v in {0,20,40,60}{
+    \draw[ink!14,line width=.5pt] (19,{58+1.5*\v})--(236,{58+1.5*\v});
+    \node[note,anchor=east] at (14,{58+1.5*\v}) {\v};}
+ \foreach \y/\lbl in {46/L,31/H,16/T}{
+    \node[emph] at (10,\y) {\lbl};
+    \fill[rulegray!6] (19,\y-6.4) rectangle (236,\y+6.4);}
+ \foreach \x/\cnt/\lmark/\hmark/\tmark/\col in {
+  33/39/1/1/1/ink,60/16/1/1/0/jade,87/16/1/0/1/ink,114/12/0/1/1/ink,
+  141/10/1/0/0/ink,168/16/0/1/0/ink,195/32/0/0/1/rust,222/51/0/0/0/rulegray}{
+    \fill[\col!86] (\x-8.4,58) rectangle (\x+8.4,{58+1.5*\cnt});
+    \node[text=\col,emph] at (\x,{65+1.5*\cnt}) {\cnt};
+    \foreach \y/\val in {46/\lmark,31/\hmark,16/\tmark}{
+       \ifnum\val=1
+          \fill[\col] (\x,\y) circle (3.6pt);
+       \else
+          \draw[rulegray!62,line width=.6pt,fill=white] (\x,\y) circle (2.85pt);
+       \fi}}
+ \fill[ink] (24,-2) circle (3.4pt);
+ \node[anchor=west] at (32,-2) {命中参考类别};
+ \draw[rulegray!70,line width=.65pt] (147,-2) circle (2.85pt);
+ \node[anchor=west] at (155,-2) {未命中};
+\end{tikzpicture}%
+}

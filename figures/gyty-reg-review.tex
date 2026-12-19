@@ -1,0 +1,51 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ backedge/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[emph,anchor=west] at (0,202) {两次自评均已填写};
+ \node[emph,anchor=west] at (227,202) {从复测提交到结果页提示};
+ \draw[ink,line width=.8pt] (0,191)--(212,191) (227,191)--(512,191);
+ \foreach \x in {0,...,10}{
+   \foreach \y in {0,...,10}{
+    \ifnum\y>\x\relax\def\shadecol{rust!25}\else
+    \ifnum\y=\x\relax\def\shadecol{ink!28}\else\def\shadecol{jade!14}\fi\fi
+    \fill[\shadecol] (28+13*\x,39+13*\y) rectangle ++(12,12);
+   }
+   \node[note] at (34+13*\x,31) {$\x$};
+   \node[note] at (20,45+13*\x) {$\x$};
+ }
+ \node[rotate=90] at (5,110) {后测 $r_1$};
+ \node at (99,16) {前测 $r_0$};
+ \foreach \yy/\name/\col in {136/上升/rust!25,111/持平/ink!28,86/下降/jade!14}{
+   \fill[\col] (178,\yy-5) rectangle ++(10,10);
+   \node[anchor=west] at (193,\yy) {\name};
+ }
+ \foreach \yy/\val/\co in {136/7/rust,97/4/jade}{
+   \draw[draw=\co,line width=1.15pt] (106,\yy-6) rectangle ++(12,12);
+   \node[font=\sffamily\bfseries\fontsize{8}{9}\selectfont,text=\co] at (112,\yy) {\val};
+ }
+ \foreach \yy/\name/\desc in {168/跳过复测/本次不比较,124/报告更不舒服/先暂停并询问,80/报告有帮助/询问有用之处}{
+  \ifnum\yy=124\relax
+    \node[alert,minimum width=116pt,minimum height=31pt] (t\yy) at (285,\yy) {\name\\或困扰上升};
+    \node[alert,minimum width=99pt,minimum height=29pt] (u\yy) at (462,\yy) {\textcolor{rust}{\textbf{\desc}}};
+  \else
+    \node[box,minimum width=116pt,minimum height=27pt] (t\yy) at (285,\yy) {\name};
+    \node[accent,minimum width=99pt,minimum height=27pt] (u\yy) at (462,\yy) {\textbf{\desc}};
+  \fi
+  \draw[arr] (t\yy.east)--node[above=3pt] {是} (u\yy.west);
+ }
+ \draw[arr] (t168.south)--node[right=4pt] {否} (t124.north);
+ \draw[arr] (t124.south)--node[right=4pt] {否} (t80.north);
+ \node[accent,minimum width=99pt,minimum height=27pt] (last) at (462,36) {\textbf{继续聊或换方法}};
+ \draw[arr] (t80.south)--(285,36)--node[above=3pt] {否，未变或还不确定} (last.west);
+ \node[note] at (370,5) {同一份输入只执行最先满足的分支};
+\end{tikzpicture}%
+}

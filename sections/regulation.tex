@@ -1,0 +1,445 @@
+% !TEX root = ../SaliencyCN.tex
+% 对照桌面入口 regulation/src/walkthrough.js，推荐与记录见 checkin.js、practice.js。
+\section{基于用户反馈的\texorpdfstring{\newline}{}自适应情绪调节算法}\label{sec:regulation}
+
+\begin{figure*}[!t]
+ \paperdiagram{reg-flow}
+ \caption{从识别摘要到练习反馈的决策流程。上排为每一步可接收的用户输入，下排给出对应限制。用户可以不带入识别结果。选择与开始分开处理，复测只产生后续提示。}
+ \label{fig:regflow}
+\end{figure*}
+
+答辩前，用户说“我其实很紧张”，又说“我想先把开场白写出来”。前一句纠正了系统对感受的理解，后一句指定了眼前的目标。若系统只按“紧张”分配活动，就可能忽略用户想练习开场的意愿。
+
+本文将感受、活动与进度分别记录。参照情绪调节的阶段划分\cite{gross2015regulation}和即时自适应干预中的决策点、可选操作与决策规则\cite{nahum2018jitai}，将一次对话练习分为三个需要作出选择的时刻。开始前决定推荐什么，执行时决定哪些内容还能改，结束后决定下一句应当询问什么。图~\ref{fig:regflow}示出三次决策各自能读取和改变的信息。
+
+桌面端沿用“缓一步”的本地计划、步骤修订与评分组件\cite{regstudio}。本项目将 C2 摘要接入感受核对环节，使会话同时接收对话指令和面板操作。下文给出这一路径的形式化描述。用户反馈改变本轮决策和后续提示，系统没有用单次复测更新分类器或拟合个人疗效模型。
+
+\subsection{情绪确认、用户自述与识别纠错}\label{sec:reginput}
+
+\keyterm{同一条线索的两种用途}
+第~\ref{sec:c2} 节输出的偏负向可以用于排列候选活动，却不能证明用户认同这一描述。为此，系统将识别摘要 $o$ 与用户自述 $u$ 分开。用 $\bot$ 表示未提供，用 $c$ 和 $i$ 分别标记已确认和已忽略。个人会话初次带入摘要时 $c=i=0$，用户确认后置 $c=1$。令 $y(o)$ 为摘要中的融合方向，$f$ 为当前推荐依据，则
+\begin{equation}
+ f(o,u,i)=
+ \begin{cases}
+ u,& u\ne\bot,\\
+ y(o),&u=\bot,\ i=0,\ o\ne\bot,\\
+ \bot,&\text{其余情况}.
+ \end{cases}
+ \label{eq:moodbasis}
+\end{equation}
+式中保留 $f$ 的来源。用户选的“低落”和系统显示的“偏负向”可以导向同一活动，界面仍须区分两者。通道分歧供用户核对，调节端不再对声、画、文字进行多数表决，也不把类别分数换算成困扰自评。
+
+\begin{figure*}[!t]
+ \paperdiagram{reg-correction}
+ \caption{同一条 R4 摘要在调节页面中的纠正过程。两侧为项目界面局部，使用构造分数和模拟自述。左侧列表正确列出画面与文字，下方提示却把画面误写为声音。右侧改用本人自述，仍可回看原判断。}
+ \label{fig:regcorrection}
+\end{figure*}
+
+\keyterm{从分支分数到本人核对}
+将图~\ref{fig:replayRfour}的 R4 结果作为一段 8 秒的构造记录。另为教师提供两路单通道分数，画面为 $(0.10,0.20,0.70)$，文字为 $(0.58,0.17,0.25)$。按\nref{eq:direction}，两路首位分别领先 $0.50$ 和 $0.33$，得到 $e_{iv}=+1$、$e_{ix}=-1$。于是 $\mathcal E_i=\{v,x\}$、$\kappa_i=1$。带入调节的摘要保留两路方向和偏负向的融合结果。
+
+图~\ref{fig:regcorrection}展示了传递摘要时容易忽略的一处错误。当前页面根据分歧标记显示固定提示“声音与文字有分歧”，而本例没有音频。通道列表与实际方向一致，提示却指错了对象。改进时可从 $\mathcal E_i$ 中枚举方向不同的通道对，按实际名称生成核对提示。用户输入“我其实很紧张”后，推荐依据切换为自述，原识别记录保持不变。
+
+\keyterm{先判断一句话能否用作自述}
+用户既可在面板上选择感受，也可通过对话说明。文字处理先排除带引号的转述、典型假设和问句，再按标点与转折词切分。系统跳过带有第三人称或过去情境标记的分句，依次检查感受词及其前面的否定成分。若否定指向当前类别，只撤销这一依据。后文出现有效的肯定自述时，以后文为准。表~\ref{tab:correction}列出同一初始输入下的差异。
+
+\begin{table}[!htb]
+ \centering
+ \caption{从待确认的偏负向线索出发，每行独立输入一次。档案采用自动推荐，末列为准备页的预选活动。}
+ \label{tab:correction}
+ \small\setlength{\tabcolsep}{2.4pt}\renewcommand{\arraystretch}{1.17}
+ \begin{tabularx}{\columnwidth}{@{}Y l l@{}}
+ \toprule
+ 输入或操作 & 采用的依据 & 预选活动\\
+ \midrule
+ “如果我很紧张怎么办？” & 待确认线索 & 声音休息\\
+ 点选“符合我的感受” & 已确认方向 & 声音休息\\
+ “我并不低落” & 无 & 感官引导\\
+ “我不是低落，其实很紧张” & 本人说紧张 & 感官引导\\
+ “我其实很迷茫” & 本人说迷茫 & 任务拆解\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+例如，“我并不低落”只能排除当前解释，无法推出“开心”。系统置 $i=1$ 并清空确认标记。若用户补充“其实很紧张”，则写入 $u$ 并清除忽略和确认标记。两次操作均保留原摘要，方便用户回看或重新采纳。词表与分句规则可能漏掉反讽、方言和复杂否定，因此面板同时提供直接选择和撤回入口，便于用户纠正自动理解的错误\cite{amershi2019guidelines}。
+
+\keyterm{从当前依据到练习记录}
+确认操作不一定改变 $f$，却会改变记录的内容。开始练习时，允许复制识别摘要的条件为
+\begin{equation}
+ I_o=\ind{o\ne\bot}\ind{c=1}\ind{i=0}\ind{u=\bot}.
+ \label{eq:obswrite}
+\end{equation}
+若用户已自述，系统只在自述属于预设类别时记录相应类别。自由描述可在当前对话中使用，原文不进入练习历史。结算时再次检查，期间若已忽略提示或给出自述，就移除练习记录中的摘要副本。识别端原记录不受影响。由此，用户可以接受一次声音休息，同时保留对模型解释的异议。
+
+\subsection{基于情绪状态和个人偏好的练习推荐算法}\label{sec:regchoice}
+
+\subsubsection{三个活动分别解决什么问题}
+
+不同感受有时对应相同需求。例如，疲惫和委屈都可能让用户想暂时放下任务。反过来，同一个紧张的用户也可能想安静一下，或想立刻开始准备。调节灵活性研究强调情境、可选策略与反馈的共同作用\cite{bonanno2013flexibility}。据此，本文将表~\ref{tab:defaultplan}中的对应关系限定为可改选的初始建议。具体分组取自桌面端规则，尚未经过不同活动间的随机对照验证。
+
+\begin{table}[!htb]
+ \centering
+ \caption{默认映射 $d(f)$。三类方向来自识别端，十种预设感受来自本人选择或对话提取。表外输入的处理见正文。}
+ \label{tab:defaultplan}
+ \small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.2}
+ \begin{tabularx}{\columnwidth}{@{}l Y l@{}}
+ \toprule
+ 融合方向 & 本人感受 & 默认活动\\
+ \midrule
+ 偏负向 & 低落、疲惫、委屈、孤单 & 声音休息 $B$\\
+ 中性 & 紧张、生气、平静、说不清 & 感官引导 $G$\\
+ 偏正向 & 迷茫、开心 & 任务拆解 $K$\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+\keyterm{声音休息 $B$}
+用户可能希望先降低任务负担。此时系统只给出一个休息步骤，不要求马上复述原因。五首本地曲目和静音均可选。Adiasto 等对健康人群实验的汇总分析发现，听音乐对压力恢复的总体效应未达统计显著，研究间结果也存在差异\cite{adiasto2022music}。因此系统允许随时换曲、调低音量或保持安静，保留休息时间与是否播放音乐这两个独立选择。
+
+\keyterm{感官引导 $G$}
+若注意力反复落在尚未发生的失误上，系统借鉴注意分配的思路\cite{gross2015regulation}，将当前步骤写成能直接观察的动作。用户先看身边物体的颜色，再感受双脚与地面的接触，最后回看该物体并决定是否继续。语音和文字呈现相同的三个步骤。暂缓判断、无可用线索或未归入预设类别的自由描述也预选 $G$，因为这组提示无须事先指定具体情绪、曲目或任务目标。选择同一练习不等于将这些输入判为中性。
+
+\keyterm{任务拆解 $K$}
+当用户知道想做什么却不知从何开始时，系统把“准备答辩”这样缺少执行条件的目标分成确认卡点、做一个可检查的动作、回顾下一步。实施意向研究讨论了将目标与具体情境和行动相联系的作用\cite{gollwitzer2006intentions}。本系统只提供行动提示。例如，“打开第一页时，先说出要解决的问题”可以由用户填入自己的情境。程序不会替用户判断开场白是否已经写好。
+
+\subsubsection{推荐与实际选择的优先顺序}
+
+设可选活动为 $\mathcal A=\{B,G,K\}$，档案偏好为 $p$，本次明确改选为 $m$。用 $\bot$ 分别表示档案采用自动模式或本次尚未改选。准备页先给出建议 $\hat a$，开始时再确定本轮执行项 $a$，
+\begin{equation}
+ \hat a=\begin{cases}p,&p\in\mathcal A,\\d(f),&p=\bot,\end{cases}
+ \quad
+ a=\begin{cases}m,&m\in\mathcal A,\\\hat a,&m=\bot.\end{cases}
+ \label{eq:priority}
+\end{equation}
+本次选择反映眼前目标，档案反映预先表达的偏好，默认映射只在两者缺席时决定结果。若将三者等权投票，用户长期偏好休息、当前线索偏负向时，两票都会投向 $B$，足以压过本人刚刚选择的 $K$。图~\ref{fig:priority}给出相同输入下的对照。
+
+\begin{figure}[!htb]
+ \paperdiagram{reg-choice}
+ \caption{固定偏负向线索，分别改变档案偏好与本次选择。每格为开始时的实际活动。左上角由情绪默认值决定，首行其余格由档案决定，其余三行由本次选择决定。}
+ \label{fig:priority}
+\end{figure}
+
+为说明用户纠正何时会改变活动，对相同的 $p,m$ 分别代入 $f_1,f_2$。若 $m$ 有效，两个输出都为 $m$。若仅 $p$ 有效，两个输出都为 $p$。逐项消去相同分支后得到
+\begin{equation}
+ \begin{aligned}
+ \ind{a(f_1)\ne a(f_2)}
+ &=\ind{m=\bot}\ind{p=\bot}\\[-2pt]
+ &\quad{}\cdot\ind{d(f_1)\ne d(f_2)} .
+ \end{aligned}
+ \label{eq:choiceeffect}
+\end{equation}
+因而，纠正后练习未变，可能是偏好生效，也可能是新旧感受恰好对应同一活动。核对纠错功能时需同时检查感受来源、预选活动与最终选择。
+
+\begin{algorithm}[!htb]
+ \caption{个人会话的推荐、改选与开始}\label{alg:recommend}
+ \small\linespread{1.04}\selectfont
+ \begin{algorithmic}[1]
+ \Require 摘要 $o$ 或空值，感受状态 $(u,c,i)$，档案，准备页事件
+ \Ensure 当前建议 $\hat a$，或者用户启动的练习会话
+ \State 进入准备页时按\nref{eq:moodbasis}计算 $f$
+ \State 读取档案，按\nref{eq:priority}求 $\hat a$，预选 $\hat a$
+ \State \textbf{收到确认、忽略、自述或档案更新时}
+ \State \hspace{1.2em}更新相应字段，重新执行第 1、2 行
+ \State \textbf{收到本次活动选择时}
+ \State \hspace{1.2em}校验 $m\in\mathcal A$，仅将预选项改为 $m$
+ \If{尚未收到开始操作}
+    \State \Return 建议、预选项及推荐依据
+ \EndIf
+ \State $a\gets$ 当前预选项，读取时长、声音与可选前测
+ \State 按 $a$ 生成本地计划，校验步骤与媒体
+ \State 依\nref{eq:obswrite}处理摘要，按自述类别设置记录
+ \State \Return 新建并启动的会话
+ \end{algorithmic}
+\end{algorithm}
+
+\keyterm{优先级的有效期}
+\nref{eq:choiceeffect}的前提是 $p$ 和 $m$ 均保持固定。算法~\ref{alg:recommend}中，准备页更新感受或保存档案时会重新预选，早于这次刷新的改选不再锁定。若同一句话含新感受和明确的活动选择，先处理感受再执行选项。开始后，感受更新只影响后续推荐，不会中途替换当前计划。对话模型提出的活动仍需用户采纳或明确开始，才进入执行流程。
+
+\keyterm{为什么相同操作换序后会有不同结果}
+令 $U$ 表示填入“紧张”，$S$ 表示选择任务拆解。用 $(f,m)$ 记录当前感受和最近一次刷新后的手动选择。以图~\ref{fig:regcorrection}的待确认状态 $z$ 为起点，令档案采用自动推荐。按执行先后从右向左复合操作，有
+\begin{equation}
+ \begin{aligned}
+ S(U(z))&=(\text{紧张},K),&a&=K,\\
+ U(S(z))&=(\text{紧张},\bot),&a&=G .
+ \end{aligned}
+ \label{eq:orderreg}
+\end{equation}
+在同一个调节页面中分别重置并回放两种顺序，预选结果与\nref{eq:orderreg}一致。再在 $S$ 与 $U$ 之间插入“开始”，活动仍是任务拆解，显示的感受更新为紧张，直到复测后点选“再试一次”才重新预选感官引导。可见，准备阶段的改选会被后来的自述刷新。保留手选项并在重算建议时询问用户是否切换，是这一交互可进一步改进的地方。
+
+\keyterm{活动与参数独立确定}
+未设档案时，个人会话默认预留 60 秒，演示默认 30 秒。档案可设 30、60、120、180 或 300 秒。以图~\ref{fig:feedback}的答辩场景为例，按自动模式，偏负向先预选 $B$，自述紧张后改为 $G$，手选开场练习后执行 $K$。若档案设为 120 秒，改选后仍预留 120 秒。当前感受保持为紧张，任务拆解也不会反写为下一次的长期偏好。
+
+\keyterm{推荐规则核对}
+取三种融合方向、十种预设感受、一个自定义描述、暂缓判断和空输入，共 16 种代表情况。将每种情况与四档偏好及四种本次选择组合，逐项比较推荐函数和会话构造结果。$16\times4\times4=256$ 组均与\nref{eq:priority}一致。其中 192 组由本次选择决定，48 组由档案决定，16 组落入默认映射。这个划分检验的是分支优先级，无法据此估计用户偏好分布。
+
+% 会话转移见 practice.js，任务计划及修订校验见 core.js。
+\subsection{基于状态机的练习执行与动态调整}\label{sec:regstate}
+
+\subsubsection{用当前阶段解释同一条指令}
+
+“跳过”在任务中表示暂时不做这一步，在复测页则表示放弃本次评分。若只按关键词调用功能，系统可能把跳过评分误记为跳过一个任务步骤。为此，桌面端先读出当前阶段，再将按钮、文字或语音转写解析为该阶段允许的操作。三种入口作用于同一会话，面板与对话共享步骤位置和计时结果。
+
+\begin{figure*}[!t]
+ \paperdiagram{reg-states}
+ \caption{练习状态转移图。执行阶段内的暂停仅适用于任务拆解。结束和停止均可进入复测，但写入不同的活动状态。关闭会话会退出当前流程，图中省略各阶段共用的关闭操作。}
+ \label{fig:regstates}
+\end{figure*}
+
+图~\ref{fig:regstates}以准备 $Q$、执行 $E$、复测 $A$ 和结果 $R$ 描述界面。为区分任务计时是否冻结，将 $E$ 展开为运行 $E_0$ 和暂停 $E_1$。另设 $z$ 表示练习本身的状态。用户按“结束”与“停止”后看见同一张复测表，但 $z$ 分别写为已结束和已中止。二者不合并，才能在复盘时判断用户是在何种情况下给出的评价。
+
+\keyterm{步骤与整轮活动分别记账}
+设计划为 $P=(s_0,\ldots,s_{n-1})$，$k$ 是当前步骤下标，从 0 开始。$O$ 按顺序记录已经处理的步骤结果。非末步收到“下一步”或“跳过这一步”时，分别令 $b$ 为完成或跳过。以 $\Vert$ 表示顺序拼接，则
+\begin{equation}
+ (k',O',v')=(k+1,\ O\Vert[b],\ v+1),
+ \quad k<n-1 .
+ \label{eq:advance}
+\end{equation}
+其中 $v$ 是计划版本。以“跳过”为例，记 $q$ 为当前阶段，$T$ 表示收到该指令后界面阶段与步骤位置的变化。令 $E=\{E_0,E_1\}$，对应的转移为
+\begin{equation}
+ T(q,k)=
+ \begin{cases}
+ (E_0,k+1),&q\in E,\ k<n-1,\\
+ (A,k),&q\in E,\ k=n-1,\\
+ (R,k),&q=A .
+ \end{cases}
+ \label{eq:skiptransition}
+\end{equation}
+只有第一行会向 $O$ 追加跳过标记。面板在末步隐藏下一步按钮，若仍收到推进指令，直接转入复测。第三行发生在整轮练习已结束或中止之后，跳过的是评分。主动结束可从任意一步进入复测，不能据此给未操作的步骤补写完成标记。
+
+\keyterm{计时和进度解耦}
+任务拆解允许暂停思考。令 $t_0$ 为开始时刻，$L$ 为预留秒数，$[\alpha_l,\beta_l)$ 为各段暂停区间。正在暂停时令其右端点为当前时刻 $t$。有效用时和倒计时分别为
+\begin{equation}
+ \begin{aligned}
+ e(t)&=t-t_0-\sum_l(\beta_l-\alpha_l),\\
+ r(t)&=\left\lceil\max\{0,L-e(t)\}\right\rceil .
+ \end{aligned}
+ \label{eq:practicetime}
+\end{equation}
+暂停期间，经过时间与暂停长度等量增加，故 $e(t)$ 保持不变。若一轮预留 60 秒，第 20 秒暂停，第 35 秒恢复，到第 68 秒时只用了 53 秒，尚余 7 秒。结算时记录 $\lfloor e(t)\rfloor$，允许超过计划时长。倒计时归零只提示可以复测，并关闭当时播放的休息声音或引导语音，不会推进 $k$ 或代填评分。
+
+\begin{figure}[!htb]
+ \paperdiagram{reg-clock}
+ \caption{任务拆解页面的计时回放。灰带为暂停区间，实心点为核对时刻。第 75 秒起倒计时为零，活动仍可继续。第 82 秒结束时有效用时为 67 秒。}
+ \label{fig:regclock}
+\end{figure}
+
+图~\ref{fig:regclock}将上述时间输入页面的测试时钟。第 68 秒界面显示剩余 7 秒，第 75 秒提示“可以复测了”，第 82 秒仍停留在第 2 步。此时由用户跳过当前步骤并结束，记录得到 $82-(35-20)=67$ 秒。由此可分别核对计时器、当前步骤和最终记录，避免把预留时长误当成完成条件。
+
+\keyterm{同类调整与跨类改选}
+声音休息中可以换曲，感官引导中可以重听当前步骤。两者均可关声，按文字继续。若当前音量为整数百分值 $w$，对话调节一次的增量为 $\delta\in\{-5,5\}$，实际写入 $\min\{50,\max\{0,w+\delta\}\}$。这类操作只改变呈现方式。任务拆解中的“暂停”则冻结计时，收到恢复指令后继续，暂停时明确推进非末步也会先恢复。执行中要求改做另一类练习时，系统提示用户结束本轮，提交或跳过复测后再选，以免同一对前后评分对应两项活动。
+
+\subsubsection{把“再小一点”限定在未处理步骤内}
+
+假设用户已确认卡点是“开头容易忘词”，看到第二步“做一个可以检查的小动作”时仍感到困难。若系统重新生成整份计划，第一步可能再次出现，用户也无法区分刚才做过的内容和新增内容。项目让本地模板只提出当前及后续步骤，会话对象负责保留之前的进度。图~\ref{fig:regrevision}展示一次实际模板变换。
+
+\begin{figure*}[!t]
+ \centering
+ \begin{minipage}[c]{.49\textwidth}
+  \paperdiagram{reg-revision}
+ \end{minipage}\hfill
+ \begin{minipage}[c]{.455\textwidth}
+  \sffamily\small\color{ink}
+  \begin{tabularx}{\linewidth}{@{}cX@{}}
+  $v=2$ & \raisebox{-.5\height}{\includegraphics[width=.81\linewidth]{figures/gyty-reg-step-a.png}}\\[5pt]
+  $v=3$ & \raisebox{-.5\height}{\includegraphics[width=.81\linewidth]{figures/gyty-reg-step-b.png}}
+  \end{tabularx}
+ \end{minipage}\par\smallskip
+ \caption{“再小一点”指令触发的局部修订。左图给出三个步骤的保留与替换关系，右图为同一会话修订前后的页面。两次均显示第 2 步，要求从执行具体动作缩小为找到入口。若第 1 步曾跳过，其结果仍为跳过。}
+ \label{fig:regrevision}
+\end{figure*}
+
+\keyterm{先判断修订是否仍适用}
+每轮练习分配会话编号 $j$，初始版本为 1。提交修订时附带请求所指的 $(\hat j,\hat v)$ 及指令编号 $b_c$，本轮已应用的修订编号组成集合 $\mathcal C_j$。进入计划校验的条件为
+\begin{equation}
+ \begin{aligned}
+ G_{\rm edit}
+ &=\ind{z=\mathrm{running}}\ind{\hat j=j}\\
+ &\quad{}\cdot\ind{\hat v=v}\ind{b_c\notin\mathcal C_j}.
+ \end{aligned}
+ \label{eq:editgate}
+\end{equation}
+会话编号区分两轮都处于版本 1 的任务。版本号防止第 1 步提出的修改覆盖已经推进到第 2 步的计划。指令集合使同一编号无法被再次应用，哪怕重试时附上了新版本。两次独立说出相同文字可以产生不同编号，所以这项检查不能判定两句话是否同义。
+
+\keyterm{从候选后缀构造新计划}
+将原计划拆为前缀 $H=P_{0:k}$ 和未处理部分 $P_{k:n}$，区间均为左闭右开。收到“再小一点”时，令 $s_\star$ 为“只找到一个入口”的模板，它要求先找出需要的信息或需要作出的决定。候选序列为
+\begin{equation}
+ U=[s_\star]\Vert P_{k+1:n}.
+ \label{eq:shrink}
+\end{equation}
+例如，用户可以把“写完开场”缩小为“先决定第一句话要交代的问题”。这是用户对提示的具体应用，桌面程序仅替换通用提示，不会自动生成这句开场白。
+
+一般修订也可能带回已经处理的内容。以 $\tau(s)$ 表示去掉首尾空白的步骤正文，令 $V_H=\{\tau(s):s\in H\}$。将格式有效的候选序列按原序过滤，再按剩余容量截断，得到
+\begin{equation}
+ \begin{aligned}
+ W&=[\,s\in U\mid \tau(s)\notin V_H\,],\\
+ W'&=W_{0:\min(|W|,\,5-k)} .
+ \end{aligned}
+ \label{eq:admissiblesteps}
+\end{equation}
+最大步数 5 来自组件的计划格式约束。过滤只比较候选与前缀的正文，不能发现同义改写，也不对候选内部做语义去重。若 $W'$ 为空，保留旧计划并报告没有可用的新步骤。否则，按算法~\ref{alg:revise}一次更新计划、进度和版本。
+
+\begin{algorithm}[!htb]
+ \caption{保留进度的任务修订}\label{alg:revise}
+ \small\linespread{1.04}\selectfont
+ \begin{algorithmic}[1]
+ \Require 当前会话，修订请求 $(\hat j,\hat v,b_c)$，候选计划
+ \Ensure 更新后的会话，或保留原会话及拒绝原因
+ \If{\nref{eq:editgate}为 0}
+   \State \Return 原会话，已结束、过期或重复
+ \EndIf
+ \If{活动不符、步数越界、内容或媒体无效}
+   \State \Return 原会话，候选计划无效
+ \EndIf
+ \State $H\gets P_{0:k}$，$V_H\gets\{\tau(s):s\in H\}$
+ \State 取候选步骤 $U$，按\nref{eq:admissiblesteps}得到 $W'$
+ \If{$|W'|=0$}
+    \State \Return 原会话，无可用步骤
+ \EndIf
+ \State $P\gets H\Vert W'$，$O\gets O_{0:k}$，保持 $k$ 不变
+ \State $\mathcal C_j\gets\mathcal C_j\cup\{b_c\}$，$v\gets v+1$
+ \State 记录修订事件、新计划和保留的步数 $k$
+ \State \Return 更新后的会话
+ \end{algorithmic}
+\end{algorithm}
+
+\keyterm{保留进度的条件}
+成功时 $|W'|\ge1$，由\nref{eq:admissiblesteps}又有 $|W'|\le5-k$，因此
+\begin{equation}
+ \begin{aligned}
+ k+1&\le |P'|=k+|W'|\le 5,\\
+ P'_{0:k}&=P_{0:k},\qquad O'=O_{0:k}.
+ \end{aligned}
+ \label{eq:progressinvariant}
+\end{equation}
+第一行保证当前下标仍有内容可显示。第二行保证已完成和已跳过的步骤均不回退。若先将第 2 步缩小并跳过，到第 3 步再次要求缩小，$s_\star$ 已出现在前缀，末步又没有后续项，故 $W'$ 为空。此时保留原步骤和版本号。固定模板能缩小一次任务，难以持续提供更细的动作。
+
+\subsection{前后自评、反馈处理与后续决策}\label{sec:regreview}
+
+\subsubsection{分开记录困扰变化与主观体验}
+
+用户可能觉得已经找到了答辩开场的思路，同时因为意识到时间紧迫而更加紧张。若只问“有没有帮助”，就会漏掉困扰上升。若只比较分数，又无法知道具体哪一步有用。因此，复测保留两种输入。一种是此刻的困扰自评，另一种是用户对刚才练习的评价 $h$，可选有帮助、没有变化、更不舒服或还不确定。
+
+沿用\nref{eq:rating}的后测减前测定义。记 $r_0=r_j^{\rm pre}$、$r_1=r_j^{\rm post}$，$s=1$ 表示明确跳过复测。除跳过外，后测和体验均已填写才能提交。令 $J$ 表示本轮可以结算，则
+\begin{equation}
+ J=\ind{s=1\ \lor\ (r_1\ne\bot\land h\ne\bot)} .
+ \label{eq:reviewgate}
+\end{equation}
+前测不参与 $J$，用户可以不打分就开始。若 $J=0$，系统停留在复测页。若选择跳过，未提交的暂选值不写入记录。此时后测与体验均为空，事件中另记“跳过复测”，从而可以区分尚未提交和明确放弃两种情况。
+
+\begin{figure*}[!t]
+ \paperdiagram{reg-review}
+ \caption{复测决策与评分边界。左图在已提交且未选“更不舒服”时比较两次自评，每格对应一对整数评分。右图给出完整分支。缺少前测时绕过分差比较，仍可依据用户体验回应。}
+ \label{fig:reviewmap}
+\end{figure*}
+
+\keyterm{两个信号冲突时先处理不适}
+对已经提交的反馈，定义困扰上升标记 $D$ 和优先暂停标记 $P_{\rm stop}$，
+\begin{equation}
+ \begin{aligned}
+ D&=\begin{cases}
+ \ind{r_1>r_0}, & r_0,r_1\ne\bot,\\
+ 0,&\text{其余情况},
+ \end{cases}\\
+ P_{\rm stop}&=\max\{D,\ind{h=\text{更不舒服}}\}.
+ \end{aligned}
+ \label{eq:reviewpause}
+\end{equation}
+缺测时 $D=0$ 仅表示没有可据以判定上升的成对分数，$\Delta r_j$ 仍为 $\bot$。这里采用逻辑或，是因为用户直接表达的不适不能被分数下降抵消，困扰上升也不能因用户肯定其中一步而被忽略。对话提示先放下练习，再询问哪里不舒服。任何正差都会触发这一提示，一分之差没有被解释为具有临床意义的变化。
+
+\begin{algorithm}[!htb]
+ \caption{本轮复测结算与下一步提示}\label{alg:follow}
+ \small\linespread{1.04}\selectfont
+ \begin{algorithmic}[1]
+ \Require 已结束或中止的会话 $j$，复测页输入 $(s,r_1,h)$
+ \Ensure 本轮记录及后续提示
+ \If{未处于复测页或 $J=0$}
+    \State \Return 不结算，保留当前状态
+ \EndIf
+ \State 读出 $r_0$ 和本轮结束方式
+ \If{$s=1$}
+   \State 记录跳过，令 $r_1,h,\Delta r_j$ 均为 $\bot$
+   \State 提示 $\gets$ 本次不比较，可继续交谈
+ \Else
+   \State 校验并写入 $r_1,h$，依\nref{eq:rating}求 $\Delta r_j$
+   \State 依\nref{eq:reviewpause}计算 $P_{\rm stop}$
+   \If{$P_{\rm stop}=1$}
+     \State 提示 $\gets$ 先放下练习，询问不适来源
+   \ElsIf{$h=\text{有帮助}$}
+     \State 提示 $\gets$ 询问哪一部分起了作用
+   \Else
+     \State 提示 $\gets$ 询问愿意继续聊还是换一种方式
+   \EndIf
+ \EndIf
+ \State 核对摘要与自述字段，显示本轮结果
+ \State 按演示模式和保存设置处理记录
+ \State \Return 本轮结果与提示，等待用户决定
+ \end{algorithmic}
+\end{algorithm}
+
+\subsubsection{评分边界与分支核对}
+
+图~\ref{fig:reviewmap}标出了两种复测结果。设任务拆解前为 6 分，用户反馈“有帮助”。若后测为 4 分，则 $\Delta r_j=-2$，系统追问哪一步有用。只将后测改成 7 分，$\Delta r_j=1$，系统便优先询问不适。如果后测仍为 4 分，但本人改选“更不舒服”，也会进入暂停提示。三种输入共同说明了算法~\ref{alg:follow}中两项检查不能彼此替代的原因。
+
+\keyterm{如何验证分支没有遗漏}
+前测有 11 个整数和一个空值。每个前测可对应 $11\times4$ 种正式提交，或一次跳过。以最终输入为单位，复测共包含
+\begin{equation}
+ N_{\rm all}=12(11\times4+1)=540
+ \label{eq:reviewcount}
+\end{equation}
+种组合。若前测为 $x$，使分数上升的后测有 $10-x$ 个，故图中的上三角包含 $\sum_{x=0}^{10}(10-x)=55$ 对。选择“更不舒服”的 $12\times11$ 组均触发暂停。其余三种体验中，各有 55 组因分数上升而触发暂停，故
+\begin{equation}
+ N_{\rm stop}=12\times11+3\times55=297 .
+ \label{eq:pausecount}
+\end{equation}
+
+\begin{table}[!htb]
+ \centering
+ \caption{对个人会话复测分支的穷举核对。各行互斥，单位为输入组合。固定活动为任务拆解，正常结束后进入复测。}
+ \label{tab:regreview}
+ \small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}
+ \begin{tabularx}{\columnwidth}{@{}Y c r r@{}}
+ \toprule
+ 结果页提示 & 计算方法 & 推导 & 回放\\
+ \midrule
+ 跳过比较 & $12$ & 12 & 12\\
+ 优先暂停 & $132+3\times55$ & 297 & 297\\
+ 追问有用之处 & $132-55$ & 77 & 77\\
+ 继续聊或换方法 & $2(132-55)$ & 154 & 154\\
+ \midrule
+ 合计 & $12\times45$ & 540 & 540\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+表~\ref{tab:regreview}的回放在 Node.js 中使用简化的页面控件，调用桌面调节页的实际会话、复测提交和提示函数。每次重新开始，逐项核对记录中的前测、后测、主观体验和返回提示。该方法可以发现把 0 分当成空值、把缺少前测算作持平、把“有帮助”错误置于暂停提示之前等实现问题。组合等权枚举，无真人参与，$297/540$ 不能解释为用户出现不适的比例。
+
+\begin{table}[!htb]
+ \centering
+ \caption{同一轮模拟答辩的操作与状态。$k$ 从 0 起计，$v$ 为会话版本。“再试一次”返回准备页，尚未创建新会话。}
+ \label{tab:regtrace}
+ \small\setlength{\tabcolsep}{2.3pt}\renewcommand{\arraystretch}{1.15}
+ \begin{tabularx}{\columnwidth}{@{}l c c Y@{}}
+ \toprule
+ 输入或操作 & 阶段 & $(k,v)$ & 可核对的变化\\
+ \midrule
+ 自述紧张 & $Q$ & --- & $B$ 改为 $G$\\
+ 手选 $K$，前测 6 & $Q$ & --- & 保留紧张自述\\
+ 开始 & $E_0$ & $(0,1)$ & 显示第 1 步\\
+ 下一步 & $E_0$ & $(1,2)$ & 第 1 步完成\\
+ 再小一点 & $E_0$ & $(1,3)$ & 替换第 2 步\\
+ 暂停后继续 & $E_1\!\to\!E_0$ & $(1,3)$ & 步骤不变\\
+ 跳过 & $E_0$ & $(2,4)$ & 第 2 步跳过\\
+ 结束并复测 & $A$ & $(2,5)$ & 第 3 步未标完成\\
+ 4 分，有帮助 & $R$ & $(2,5)$ & 追问有用之处\\
+ 再试一次 & $Q$ & --- & 重选 $G$，前测空\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+\keyterm{一次答辩练习的完整回放}
+表~\ref{tab:regtrace}记录一次完整回放。C2 根据图~\ref{fig:replayRfour}的构造分数生成摘要，本地浏览器加载调节页面。测试关闭联网服务，通过对话框、按钮和测试时钟复现感受纠正、任务改选、步骤修订和暂停恢复，在内存中核对提交记录。
+
+记录中的感受为紧张，活动为任务拆解，版本为 5，未附原识别摘要。自评分差为 $4-6=-2$，反馈为“有帮助”。整轮状态虽为“已结束”，步骤记录仅有完成、跳过两项，表明只有第 1 步经本人确认完成。回放从分支分数开始，未调用音视频编码器，不能据此评价调节效果。
+
+\keyterm{反馈的作用范围}
+再试时系统清空评分与步骤，保留“紧张”的自述。由于档案为自动模式，预选项回到感官引导。个人记录是否写入本机取决于保存设置，演示数据不写入个人历史。一次“有帮助”只引出追问，不会提高该练习的长期权重。判断个人适用性还需在可比情境下收集多轮反馈，并单独考察中止和缺测情况。

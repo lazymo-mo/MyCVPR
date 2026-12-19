@@ -28,6 +28,27 @@
  \end{tabular*}
 \end{table}
 
+\begin{figure}[!htb]
+ \paperdiagram{branch-overlap}
+ \caption{同片判断中 L、H、T 的命中分布。按下方圆点组合读每根柱。第二列是轻量侧共同纠正教师的机会，第七列是仅教师命中的情况。末列中三者都错，所选错误类别未必相同。}
+ \label{fig:branchoverlap}
+\end{figure}
+
+\keyterm{L 和 H 能互相补充多少}
+表~\ref{tab:devbasis}中两个轻量读出的命中总数只差 2 次。图~\ref{fig:branchoverlap}却显示，L 对而 H 错有 $16+10=26$ 次，H 对而 L 错有 $12+16=28$ 次。二者同时命中 55 次，同时出错 83 次。直接比较预测标签，还可见二者在 115 次判断中同向，其中有 $115-55=60$ 次共同选择了同一个错误类别。共享表征上的两个读出既存在互补，也有大量相同的失误。
+
+\keyterm{限制候选会舍弃多少机会}
+若回放时允许查看参考标签，并从三条分支中任选一条，最多命中 $192-51=141$ 次。若规定改变 T 必须得到 L 和 H 一致支持，则在 T 已命中的 99 次之外，仅有图~\ref{fig:branchoverlap}第二列的 16 次可以纠正。令 $N_T$ 为教师命中数，$N_{\rm agree}^{\max}$ 为此约束下可达到的命中上限，则
+\begin{equation}
+ \begin{aligned}
+ N_{\rm agree}^{\max}
+ &=N_T+\sum_i\ind{\ell_{Li}=\ell_{Hi}=y_i\ne\ell_{Ti}}\\
+ &=99+16=115 .
+ \end{aligned}
+ \label{eq:agreebound}
+\end{equation}
+其中 $\ell_{ji}$ 表示分支 $j$ 在位置 $i$ 的首选类别。差额 $141-115=26$ 来自只有 L 或只有 H 正确的判断。该上限衡量候选集合的限制，实际推理无法先知哪条分支正确。
+
 \subsubsection{共识方案 B 如何产生候选}\label{sec:c2B}
 
 令 $\ell_j$ 表示 $j\in\{L,H,T,HT\}$ 的首选类别，教师初判为 $t=\ell_T$。单分支最高分并列时，按负向、中性、正向的顺序取第一个。定义两种等权组合
@@ -74,6 +95,28 @@ H 直接在本任务的三分类标签上拟合，HT 因此用 H 的分差与 T 
  \label{eq:ht_weight}
 \end{equation}
 取 $1/2$ 恰好要求 $a\ge b$，两路分差用同一尺度比较，无需再在小开发集上选择连续权重。这给出了固定等权的含义，并未证明 $1/2$ 对其他数据分布最优。若两个模型的分数集中程度差别很大，分差比较仍可能偏向分数更极端的一方。
+
+\keyterm{检验 HT 的实际代价}
+从 L 和 H 同向的 115 次判断中去掉与 T 同向的 64 次，剩下 51 次改判提议。表~\ref{tab:htcost}固定这 51 次提议，假设每次均按轻量侧改判，分别检查原判和提议是否命中参考标签。
+
+\begin{table}[!htb]
+ \centering\small
+ \caption{轻量侧共同提出的 51 次改判。各列按“若采纳提议”的结果计数，首行是 B 实际采纳的部分。}
+ \label{tab:htcost}
+ \setlength{\tabcolsep}{2pt}
+ \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrr@{}}
+ \toprule
+ HT 检验 & 错转对 & 对转错 & 仍错 & 提议数\\
+ \midrule
+ 支持新类 & 8 & 4 & 9 & 21\\
+ 未支持新类 & 8 & 18 & 4 & 30\\
+ \midrule
+ 合计 & 16 & 22 & 13 & 51\\
+ \bottomrule
+ \end{tabular*}
+\end{table}
+
+若 L、H 同向就覆盖教师，命中数为 $99+16-22=93$。加入 HT 后，B 的命中数为 $99+8-4=103$。净增加的 10 次来自避免 18 次改错，同时放弃 8 次纠错。由\nref{eq:agreebound}还可知，一旦要求 HT 支持，能够保留的纠错机会只剩 8 次。后续规则即使准确识别出全部有害改判，在这批记录中也至多命中 $99+8=107$ 次。这个上限仅适用于沿用 B 候选的规则，直接使用 HT 还可能选择其他类别。
 
 \subsubsection{原融合算法 C 为什么单独复核中性}\label{sec:Cneutral}
 

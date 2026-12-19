@@ -1,0 +1,31 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ backedge/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[anchor=west,emph] at (0,122) {默认值 $B$};
+ \node[emph] at (143,122) {档案偏好 $p$};
+ \draw[ink,line width=.72pt] (55,113)--(231,113);
+ \foreach \xx/\name in {77/自动,121/$B$,165/$G$,209/$K$}
+  \node at (\xx,103) {\name};
+ \node[rotate=90,emph] at (6,52) {本次选择 $m$};
+ \foreach \yy/\name in {82/未改选,62/$B$,42/$G$,22/$K$}
+  \node at (34,\yy) {\name};
+ \node[fill=rust!10,text=rust,minimum width=42pt,minimum height=18pt] at (77,82) {$B$};
+ \foreach \xx/\name in {121/B,165/G,209/K}
+   \node[fill=ink!10,minimum width=42pt,minimum height=18pt] at (\xx,82) {$\name$};
+ \foreach \xx in {77,121,165,209}{
+  \foreach \yy/\name in {62/B,42/G,22/K}
+   \node[fill=jade!9,text=jade,minimum width=42pt,minimum height=18pt] at (\xx,\yy) {$\name$};
+ }
+ \draw[jade,line width=1pt] (100,13) rectangle (142,31);
+ \node[note] at (119,0) {框内为档案偏好休息、本人选择任务拆解的情况};
+\end{tikzpicture}%
+}

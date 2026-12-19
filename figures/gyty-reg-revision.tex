@@ -1,0 +1,33 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ backedge/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[anchor=west,emph] at (0,128) {第 1 步};
+ \node[emph] at (119,128) {第 2 步};
+ \node[anchor=east,emph] at (238,128) {第 3 步};
+ \foreach \xx/\rr in {0/68,84/154,170/238}
+   \draw[ink,line width=.76pt] (\xx,119)--(\rr,119);
+ \node[box,minimum width=68pt,minimum height=29pt] (a) at (34,96) {确认卡点\\[-1pt]\textcolor{rulegray}{已完成}};
+ \node[alert,minimum width=70pt,minimum height=29pt] (b) at (119,96) {做一个可\\检查的动作};
+ \node[box,minimum width=68pt,minimum height=29pt] (c) at (204,96) {看看下一步\\[-1pt]\textcolor{rulegray}{待处理}};
+ \node[box,minimum width=68pt,minimum height=29pt] (d) at (34,34) {确认卡点\\[-1pt]\textcolor{rulegray}{已完成}};
+ \node[accent,minimum width=70pt,minimum height=29pt] (e) at (119,34) {\textbf{只找到}\\\textbf{一个入口}};
+ \node[box,minimum width=68pt,minimum height=29pt] (f) at (204,34) {看看下一步\\[-1pt]\textcolor{rulegray}{待处理}};
+ \foreach \u/\v in {a/b,b/c,d/e,e/f}{\draw[arr] (\u.east)--(\v.west);}
+ \draw[backedge] (a.south)--(d.north);
+ \draw[tip] (b.south)--(e.north);
+ \draw[backedge] (c.south)--(f.north);
+ \node[fill=white,inner sep=1.8pt,note] at (34,66) {保留进度};
+ \node[fill=white,inner sep=1.8pt,text=jade] at (119,66) {“再小一点”};
+ \node[fill=white,inner sep=1.8pt,note] at (204,66) {沿用后续};
+ \node[note] at (119,6) {修订前后均为 $k=1$，版本 $v$ 从 2 增至 3};
+\end{tikzpicture}%
+}
