@@ -1,0 +1,36 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ dash/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[emph,anchor=west] at (0,119) {两路分支的正、负向分差};
+ \node[note,anchor=east] at (236,119) {$p_{+}-p_{-}$};
+ \draw[ink!55] (0,109)--(236,109);
+ \foreach \xx/\val in {44/$-0.2$,84/$0$,124/$0.2$,164/$0.4$,204/$0.6$}{
+   \draw[ink!12] (\xx,26)--(\xx,90);
+   \node[note] at (\xx,99) {\val};}
+ \draw[ink!55,line width=.7pt] (84,26)--(84,90);
+ \node[anchor=west] at (0,77) {同向};
+ \node[anchor=west] at (0,41) {相反};
+ \draw[ink!28] (44,77)--(232,77) (44,41)--(232,41);
+ \draw[draw=jade!80,line width=1.6pt] (54,41)--(224,41);
+ \draw[rulegray,densely dashed] (139,25)--(139,89);
+ \fill[rust] (54,41) circle(3pt);
+ \fill[jade] (224,41) circle(3pt);
+ \fill[ink] (139,77) circle(3pt);
+ \draw[ink,fill=white,line width=.85pt] (139,45)--(143,41)--(139,37)--(135,41)--cycle;
+ \node[anchor=south,text=rust] at (54,47) {T $-0.15$};
+ \node[anchor=south,text=jade] at (219,47) {H $+0.70$};
+ \node[anchor=south] at (139,82) {H 与 T 重合};
+ \node[anchor=north] at (139,35) {均值 $+0.275$};
+ \fill[ink!6] (0,0) rectangle (236,18);
+ \node at (118,9) {两组平均分数均为 $(0.300,\,0.125,\,0.575)$};
+\end{tikzpicture}%
+}

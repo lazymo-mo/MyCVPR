@@ -1,0 +1,37 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ dash/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[anchor=west,emph] at (0,157) {有效用时 $e(t)$（秒）};
+ \node[anchor=east,note] at (236,157) {任务拆解，预留 60 秒};
+ \fill[rulegray!10] (76,38) rectangle (112,143);
+ \foreach \yy/\lab in {38/0,68/20,98/40,128/60}{
+    \draw[ink!15] (28,\yy)--(225,\yy);
+    \node[anchor=east,note] at (21,\yy) {\lab};}
+ \foreach \xx/\t in {28/0,76/20,112/35,191.2/68,224.8/82}{
+   \draw[rulegray!20] (\xx,38)--(\xx,143);
+   \node[note] at (\xx,28) {\t};}
+ \draw[ink,line width=.65pt] (28,143)--(28,38)--(225,38);
+ \draw[rust,line width=.8pt,dashed] (28,128)--(225,128);
+ \draw[rust,line width=.72pt,dashed] (208,128)--(208,38);
+ \node[fill=white,inner sep=1pt,text=rust] at (208,49) {75};
+ \draw[jade,line width=1.6pt,line join=round] (28,38)--(76,68)--(112,68)--(224.8,138.5);
+ \foreach \x/\y in {76/68,112/68,191.2/117.5,208/128,224.8/138.5}
+   \fill[jade] (\x,\y) circle (2.3pt);
+ \node at (94,100) {暂停};
+ \node at (94,86) {15 秒};
+ \node[anchor=west,text=rust] at (33,136) {倒计时归零};
+ \draw[rulegray,line width=.55pt] (191.2,114)--(191.2,65)--(181,65);
+ \node[anchor=east] at (179,65) {余 7 秒};
+ \node[anchor=west,text=jade] at (28,10) {计入 67 秒};
+ \node[anchor=east] at (235,10) {开始后经过的时间 $t$（秒）};
+\end{tikzpicture}%
+}

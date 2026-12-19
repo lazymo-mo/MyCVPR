@@ -1,0 +1,44 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ backedge/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[box,minimum width=82pt,minimum height=50pt] (q) at (41,95) {\textbf{准备 $Q$}\\[4pt]核对感受、改选\\前测可留空};
+ \draw[draw=jade,line width=.82pt,rounded corners=4pt,fill=jade!2] (116,32) rectangle (271,168);
+ \node[emph,text=jade] at (193.5,155) {执行 $E$};
+ \node[accent,minimum width=115pt,minimum height=37pt] (run) at (193.5,121) {\textbf{运行 $E_0$}\\[3pt]推进、修订或调整声音};
+ \node[box,minimum width=115pt,minimum height=31pt] (pause) at (193.5,57) {\textbf{任务暂停 $E_1$}\\[2pt]保留位置，冻结计时};
+ \draw[arr] (q.east)--(100,95)|-(run.west);
+ \node[fill=white,inner sep=1.7pt] at (100,108) {开始};
+ \draw[arr] (165,102.5)--(165,72.5);
+ \draw[tip] (222,72.5)--(222,102.5);
+ \node[fill=white,inner sep=2pt] at (165,87) {暂停};
+ \node[fill=white,inner sep=2pt,text=jade] at (222,87) {恢复或推进};
+ \node[box,minimum width=80pt,minimum height=50pt] (a) at (366,95) {\textbf{复测 $A$}\\[4pt]后测与体验\\可跳过};
+ \node[accent,minimum width=77pt,minimum height=50pt] (r) at (474,95) {\textbf{结果 $R$}\\[4pt]展示变化\\提供下一步};
+ \draw[arr] (271,106)--(326,106);
+ \node at (298.5,119) {正常结束};
+ \draw[arr,draw=rust] (271,84)--(326,84);
+ \node[text=rust] at (298.5,71) {主动停止};
+ \draw[arr] (406,106)--(435.5,106);
+ \draw[arr] (406,84)--(435.5,84);
+ \node at (420.75,117) {提交};
+ \node at (420.75,73) {跳过};
+ \draw[tip] (22,120)--(22,144)--(60,144)--(60,120);
+ \node[text=jade] at (41,155) {更新准备信息};
+ \draw[tip] (346,120)--(346,144)--(386,144)--(386,120);
+ \node[text=jade] at (366,155) {补充或修改评分};
+ \draw[arr] (474,120)--(474,144);
+ \node at (474,155) {返回识别页};
+ \draw[backedge] (r.south)--(474,11)--(41,11)--(q.south);
+ \node[fill=white,inner xsep=6pt,text=rulegray] at (252,11) {再试一次，清空本轮评分并重新预选};
+ \node[note] at (384,40) {到时只提示复测，仍可继续当前练习};
+\end{tikzpicture}%
+}

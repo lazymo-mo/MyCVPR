@@ -1,0 +1,41 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ dash/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \foreach \offset/\what/\vals in {
+  0/缺文字/{88/L/11/10/4,65/H/4/7/5,42/T/4/2/4},
+  173/缺画面/{88/L/5/4/6,65/H/6/4/2,42/T/1/2/2},
+  346/缺音频/{88/L/6/5/4,65/H/9/3/5,42/T/5/1/4}}{
+  \begin{scope}[xshift=\offset pt]
+   \node[emph,anchor=west] at (0,135) {\what};
+   \node[note,anchor=east] at (164,135) {对照同一批 48 段};
+   \draw[ink,line width=.8pt] (0,125)--(164,125);
+   \node[text=rust] at (47,113) {对转错};
+   \node[text=jade] at (108,113) {错转对};
+   \node[note] at (154,113) {仍错};
+   \draw[rulegray!40] (141,103)--(141,31);
+   \foreach \x in {32,56,104,128}
+     \draw[rulegray!17] (\x,30)--(\x,101);
+   \foreach \y/\mdl/\lost/\won/\other in \vals {
+      \node[emph,anchor=west] at (0,\y) {\mdl};
+      \fill[rust!80] (80,\y-5) rectangle ({80-4.8*\lost},\y+5);
+      \fill[jade!88] (80,\y-5) rectangle ({80+4.8*\won},\y+5);
+      \node[anchor=east,text=rust] at ({77-4.8*\lost},\y) {\lost};
+      \node[anchor=west,text=jade] at ({83+4.8*\won},\y) {\won};
+      \node[text=rulegray] at (154,\y) {\other};}
+   \draw[ink,line width=.65pt] (80,30)--(80,101);
+   \draw[rulegray!55] (16,30)--(137,30);
+   \foreach \x/\val in {32/10,56/5,80/0,104/5,128/10}
+     \node[note] at (\x,21) {\val};
+  \end{scope}}
+  \node[note] at (255,2) {横轴为改变预测类别的片段数，左侧表示损失的命中，右侧表示新增的命中};
+\end{tikzpicture}%
+}

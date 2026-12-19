@@ -1,0 +1,45 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ dash/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[anchor=west,emph] at (1,159) {$100(\pi_+-\pi_-)$};
+ \node[note,anchor=east] at (228,159) {缺音频条件};
+ \fill[jade!10] (30,122.73)--(162.60,65)--(228,65)--(228,150)--(30,150)--cycle;
+ \fill[rust!8] (30,65)--(30,122.73)--(162.60,65)--cycle;
+ \fill[rust!8] (162.60,65)--(228,65)--(228,36.53)--cycle;
+ \foreach \x/\t in {30/0.28,69.6/0.32,109.2/0.36,148.8/0.40,188.4/0.44,228/0.48}{
+   \draw[rulegray!16] (\x,17)--(\x,150);
+   \node[note] at (\x,8) {\t};}
+ \foreach \y/\t in {26/$-1$,65/0,104/1,143/2}{
+   \draw[rulegray!16] (30,\y)--(228,\y);
+   \node[note,anchor=east] at (23,\y) {\t};}
+ \draw[ink,line width=.64pt] (30,150)--(30,17)--(228,17);
+ \draw[ink,line width=1pt] (30,65)--(228,65);
+ \draw[rust,dash pattern=on 3.5pt off 1.65pt,line width=.95pt] (30,122.73)--(228,36.53);
+ \node[emph,text=jade] at (123,129) {两项均为正};
+ \node[text=rust] at (60,83) {仅 $g_A>0$};
+ \node[text=rulegray] at (84,37) {两项均不为正};
+ \draw[rust,-{Stealth[length=3pt,width=3pt]},line width=.6pt] (211,79)--(218,70)--(218,55);
+ \node[text=rust,fill=white,inner sep=1.1pt] at (197,83) {仅 $g_F>0$};
+ \fill[ink] (162.6,65) circle(1.9pt);
+ \draw[rulegray,line width=.5pt] (162.6,65)--(141,48);
+ \node[anchor=north] at (143,46) {$0.41394$};
+ \fill[jade] (181.67,114.53) circle (2.9pt);
+ \node[anchor=west,text=jade] at (188,115) {\textbf{R6}};
+ \fill[rust] (193.1,36.3) rectangle ++(5.9,5.9);
+ \node[anchor=east,text=rust] at (190,39) {\textbf{R5}};
+ \node[anchor=east] at (232,-9) {$\pi_-$};
+ \draw[ink,line width=1pt] (20,-9)--(35,-9);
+ \node[anchor=west] at (40,-9) {$g_A=0$};
+ \draw[rust,densely dashed,line width=1pt] (100,-9)--(115,-9);
+ \node[anchor=west] at (120,-9) {$g_F=0$};
+\end{tikzpicture}%
+}

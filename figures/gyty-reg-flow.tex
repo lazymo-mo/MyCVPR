@@ -1,0 +1,35 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!74,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5}, alert/.style={box,draw=rust!90,fill=rust!4},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{9}{10.7}\selectfont},
+ line/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={line,-{Stealth[length=3.65pt,width=3.55pt]}},
+ tip/.style={arr,draw=jade},
+ backedge/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \foreach \xx/\endx/\lab in {0/164/开始前\quad 选择练习,176/336/执行中\quad 响应操作,348/510/结束后\quad 决定如何回应}{
+  \node[emph,anchor=west] at (\xx,146) {\lab};
+  \draw[ink,line width=.86pt] (\xx,136)--(\endx,136);
+ }
+ \foreach \xx/\lab in {36/摘要或自述,124/偏好与改选,211/明确开始,299/步骤反馈,385/前后自评,474/主观体验}{
+  \node[text=jade] at (\xx,120) {\lab};
+  \draw[tip] (\xx,111)--(\xx,98);
+ }
+ \node[box,minimum width=72pt,minimum height=46pt] (a) at (36,74) {\textbf{核对依据}\\[3pt]确认、忽略\\或本人纠正};
+ \node[accent,minimum width=72pt,minimum height=46pt] (b) at (124,74) {\textbf{预选活动}\\[3pt]默认映射\\档案与手选};
+ \node[box,minimum width=70pt,minimum height=46pt] (c) at (211,74) {\textbf{启动会话}\\[3pt]生成计划\\记录前测};
+ \node[accent,minimum width=70pt,minimum height=46pt] (d) at (299,74) {\textbf{更新进度}\\[3pt]调节声音\\推进或修订};
+ \node[box,minimum width=72pt,minimum height=46pt] (e) at (385,74) {\textbf{比较变化}\\[3pt]检查缺测\\计算差值};
+ \node[accent,minimum width=72pt,minimum height=46pt] (f) at (474,74) {\textbf{给出反馈}\\[3pt]先暂停、追问\\或提供改选};
+ \foreach \u/\v in {a/b,b/c,c/d,d/e,e/f}{\draw[arr] (\u.east)--(\v.west);}
+ \foreach \xx/\lab in {36/保留原判断,124/等待开始,211/前测可空,299/保留已处理项,385/允许跳过,474/不自动重启}{
+   \draw[rulegray!80,line width=.55pt] (\xx,50)--(\xx,41);
+   \node[note] at (\xx,33) {\lab};
+ }
+ \draw[backedge] (510,74)--(517,74)--(517,8)--(-7,8)--(-7,74)--(a.west);
+ \node[fill=white,inner xsep=6pt,text=rulegray] at (255,8) {本人选择再试一次，按当前感受和档案重新推荐};
+\end{tikzpicture}%
+}
