@@ -1,0 +1,247 @@
+% !TEX root = ../SaliencyCN.tex
+% 方案 B、原方案 C 及其冻结统计量。三类顺序保持与程序一致。
+\subsection{多模型共识机制与原融合算法 C}\label{sec:c2consensus}
+
+\subsubsection{为什么从教师初判出发}\label{sec:c2baseline}
+
+三条分支可以直接投票，也可以逐类平均。前者把 L 和 H 当作两张票。若两者因共享主干而犯同样的错误，两票就能覆盖 T。后者保留了分数大小，却可能在轻量侧自身分歧时也改变教师判断。因此先检查是否有一致的证据提出新类别，再对需要复核的方向估计改判代价。这种将固定模型与后续选择规则分开考察的思路与多专家分派研究有关\cite{mao2025routing}。三条分支仍须计算，选择发生在分数产生之后。
+
+表~\ref{tab:devbasis}给出了选择初判与复核方向的开发集依据。相同的 $192$ 次判断中，T 比 H 多命中 16 次，但在 64 次中性判断中少命中 19 次。因而将 T 作为初判有助于保留它在极性类别上的判断，而将中性候选全部拦下又会错过轻量模型能纠正的部分。开发片已用于配置选择，表中结果只用于解释取舍。
+
+\begin{table}[!htb]
+ \centering\small
+ \caption{同一批 48 段开发片在四种输入下的命中数。极性列合并正向与负向，必须命中各自的正确方向才计入。}
+ \label{tab:devbasis}
+ \setlength{\tabcolsep}{2pt}
+ \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrr@{}}
+ \toprule
+ 方法 & 极性（128） & 中性（64） & 合计（192）\\
+ \midrule
+ L 直接分类 & 56 & 25 & 81\\
+ H 线性头 & 56 & 27 & 83\\
+ T 复合教师 & 91 & 8 & 99\\
+ \midrule
+ HT 等权平均 & 91 & 15 & 106\\
+ B 共识 & 90 & 13 & 103\\
+ C 条件复核 & 91 & 13 & 104\\
+ \bottomrule
+ \end{tabular*}
+\end{table}
+
+\subsubsection{共识方案 B 如何产生候选}\label{sec:c2B}
+
+令 $\ell_j$ 表示 $j\in\{L,H,T,HT\}$ 的首选类别，教师初判为 $t=\ell_T$。单分支最高分并列时，按负向、中性、正向的顺序取第一个。定义两种等权组合
+\begin{equation}
+ \mathbf p^{HT}=\tfrac12(\mathbf p^H+\mathbf p^T),\qquad
+ \mathbf p^{LT}=\tfrac12(\mathbf p^L+\mathbf p^T).
+ \label{eq:means}
+\end{equation}
+H 直接在本任务的三分类标签上拟合，HT 因此用 H 的分差与 T 比较。L 保留原模型的标签偏好，专门检查方向。将 L 也计入 HT 的算术平均会让共享主干占据更多份额。LT 只在第~\ref{sec:checks} 节检查缺音频稳定性时使用。
+
+教师有效时，方案 B 的输出记为 $c$。若 HT 的并列首位包含 $\ell_H$，优先取 $\ell_H$，则
+\begin{equation}
+ c=\begin{cases}
+ \ell_H,& L,H\text{ 有效且 }\ell_L=\ell_H=\ell_{HT},\\
+ t,&\text{其余情况}.
+ \end{cases}
+ \label{eq:candidate}
+\end{equation}
+缺少轻量侧证据、两个读出分歧或共识支持原类时，均不发起改判。这里的 HT 是由 H 和 T 算出的检验量，不可再当作一条独立的模型证据。
+
+\keyterm{为什么要比较所有竞争类}
+设 $h=\ell_H=\ell_L\ne t$。要使 $h$ 成为候选，必须对每个 $k\ne h$ 都有 $p^{HT}_h\ge p^{HT}_k$。展开均值并移项，
+\begin{equation}
+ \begin{aligned}
+ p^H_h+p^T_h&\ge p^H_k+p^T_k\\
+ \Longleftrightarrow\quad p^H_h-p^H_k&\ge p^T_k-p^T_h .
+ \end{aligned}
+ \label{eq:hurdle}
+\end{equation}
+取 $k=t$ 检查 H 的优势能否抵消 T 对原类的偏好。只比较这两类仍不够。图~\ref{fig:hurdle}中，H、L 均首选正向，T 首选负向。HT 的正向与负向同为 $0.30$，但两个分支都放在第二位的中性以 $0.40$ 排到第一位。此时既不接受轻量侧的正向提议，也不直接照搬 HT 的中性结果，仍由教师给出负向判断。
+
+\begin{figure}[!htb]
+ \paperdiagram{hurdle}
+ \caption{构造的三类共识反例。每行突出首选类别。H 与 T 等权平均后，原先排在第二位的中性超过两端。HT 与 L、H 不一致，因此未形成新候选。}
+ \label{fig:hurdle}
+\end{figure}
+
+\keyterm{为什么 HT 取等权}
+若在 H 与 T 之间引入可调权重 $\lambda_H$，对原类 $t$ 令 $a=p^H_h-p^H_t$、$b=p^T_t-p^T_h$，二者均非负。若 $a+b>0$，则新类不落后于原类的条件为
+\begin{equation}
+ \lambda_H a-(1-\lambda_H)b\ge0
+ \quad\Longleftrightarrow\quad
+ \lambda_H\ge\frac{b}{a+b}.
+ \label{eq:ht_weight}
+\end{equation}
+取 $1/2$ 恰好要求 $a\ge b$，两路分差用同一尺度比较，无需再在小开发集上选择连续权重。这给出了固定等权的含义，并未证明 $1/2$ 对其他数据分布最优。若两个模型的分数集中程度差别很大，分差比较仍可能偏向分数更极端的一方。
+
+\subsubsection{原融合算法 C 为什么单独复核中性}\label{sec:Cneutral}
+
+在训练阶段的配对记录中，B 共提出 52 次从极性到中性的改判。其中 24 次将原来的错误改对，20 次将正确判断改错，另有 8 次改判前后都错。全部放行会损失 20 次原本正确的判断，全部禁止又会失去 24 次纠错机会。C 需要区分这三种情况。
+
+\keyterm{将复核写成三种互斥结果}
+令 $o=-t$ 为与教师相反的极性。用 $\pi_t,\pi_0,\pi_o$ 分别估计参考类别 $Y$ 为 $t,0,o$ 的概率。若 $Y=o$，原类和中性都错。将其与“教师正确”合并会高估回退价值。还要区分 $p^T_t$ 与 $\pi_t$，前者来自单个教师输出，后者结合三条分支与实际模态后估计教师判对的可能性。
+
+在缺失模态条件下，同一分差未必代表同等可靠性\cite{zou2026dear}。因此，先用教师分数和缺失情况估计原类能否保留，再加入轻量侧的分歧。对 $B\in\{L,T\}$，记 $\mathbf m_B=(\ind{x\notin S_B},\ind{a\notin S_B},\ind{v\notin S_B})$。以教师原类为参照，设
+\begin{equation}
+ \mathbf r=\left(\log\frac{p^T_k+0.01}{p^T_t+0.01}\right)_{k=0,o},
+ \qquad d^B_k=p^B_k-p^B_t .
+ \label{eq:ratios}
+\end{equation}
+加 $0.01$ 使零分量也能取对数。概率差反映绝对差距，对数比同时反映相对差距。例如 $0.20$ 与 $0.10$、$0.60$ 与 $0.50$ 相差均为 $0.10$，两组的比值却不同。教师特征 $\boldsymbol\phi$ 由 $\mathbf r$、$-d^T_0,-d^T_o$、$\ind{t=+1}$、$\mathbf m_T$ 和外积 $\mathbf r\mathbf m_T^\top$ 展平后拼接而成，共 $2+2+1+3+6=14$ 维。
+
+轻量侧用四个分差 $(d^L_0,d^L_o,d^H_0,d^H_o)$ 刻画其相对初判的倾向。令 $\bar d_0=(d^L_0+d^H_0)/2$，再拼接以下九维信息，得到 13 维冲突特征 $\boldsymbol\psi$，
+\begin{equation}
+ \begin{aligned}
+ &\min(p^L_0,p^H_0),\quad |p^L_0-p^H_0|,\quad
+ \tfrac12\|\mathbf p^L-\mathbf p^H\|_1,\\
+ &\ind{\ell_L=\ell_H=0},\quad \ind{\ell_{HT}=0},\\
+ &p^T_t-\max(p^L_t,p^H_t),\qquad \bar d_0\mathbf m_L .
+ \end{aligned}
+ \label{eq:conflictfeatures}
+\end{equation}
+最小值刻画两种读出共同支持中性的下限，总变差距离比较三类分布的整体差异。两组读出即便都选择中性，也可能在正负两端明显分歧。末三维使同样的中性分差在不同模态缺失时产生不同修正。风险模型先估计教师可靠性，再用分支冲突修正对数分数，
+\begin{equation}
+ \begin{aligned}
+ \mathbf u &= W_T\boldsymbol\phi+\mathbf b_T,\quad
+ \mathbf v=W_R\boldsymbol\psi+\mathbf b_R,\\
+ (\pi_t,\pi_0,\pi_o)^\top&=\operatorname{softmax}(\mathbf u+\mathbf v).
+ \end{aligned}
+ \label{eq:risk}
+\end{equation}
+式中三个位置按相对于 $t$ 的方向排列。教师判正时首项对应正向，教师判负时首项才对应负向。
+
+两组参数的规模分别为 $3(14+1)=45$ 和 $3(13+1)=42$。以中性相对于原类的对数比为例，
+\begin{equation}
+ \log\frac{\pi_0}{\pi_t}=(u_0-u_t)+(v_0-v_t).
+ \label{eq:logoffset}
+\end{equation}
+第一项刻画教师自身的可靠性，第二项表示轻量侧在已有判断上提供的修正。L 和 H 的分歧作为联合特征进入同一个回归项，避免把共享表征误计为两份独立证据。
+
+\subsubsection{两阶段拟合与来源隔离}\label{sec:c2fit}
+
+教师折外分数较多，能同时取得三路折外分数的片段却较少。若只用三路齐全的片段训练整个复核器，将舍弃多数教师记录。若直接使用模型拟合过的样本估计其可靠性，又容易高估教师判断。项目先按来源划分五折，将同一视频的片段留在同一折。每个样本采用未用其所在折训练的模型所给出的分数。
+
+\keyterm{第一阶段估计教师可靠性}
+从 CH-SIMS v2 的 $2\,722$ 段教师训练记录中排除与开发集同源的 $551$ 段，保留 105 个来源的 $2\,171$ 段。四个条件共 $8\,684$ 次判断，其中 $7\,850$ 次教师首选为正向或负向，可以定义相反方向 $o=-t$。这些记录用于拟合教师特征到三种结果的映射。
+
+\keyterm{第二阶段估计分歧修正}
+从上述训练片段中取得 88 个来源、156 段的配对分数，四个条件共 624 次判断。若只使用 B 提出中性改判的 52 次判断，复核器只能看到已通过共识筛选的少量记录。实际拟合使用其中教师判断为正向或负向的 532 次记录，学习不同程度的分歧与真实结果之间的关系。推理时才由候选方向决定是否调用这套估计。
+
+拟合修正项 $\mathbf v$ 时，样本所用的 $\mathbf u$ 由排除该样本所在折的校准器产生。两阶段都最小化带二次惩罚的多类交叉熵。令 $\mathbf a_n$ 为固定偏移，$\mathbf x_n$ 为该阶段的特征，$j_n$ 为参考标签在 $(t,0,o)$ 中的位置，则
+\begin{equation}
+ \begin{aligned}
+ \mathbf q_n&=\operatorname{softmax}(\mathbf a_n+W\mathbf x_n+\mathbf b),\\
+ \mathcal L&=-\sum_n \omega_n\log q_{n,j_n}
+ +\tfrac{\lambda_W}{2}\|W\|_F^2+\tfrac{\lambda_b}{2}\|\mathbf b\|_2^2 .
+ \end{aligned}
+ \label{eq:fit}
+\end{equation}
+第一阶段的偏移为零，第二阶段的偏移为折外校准器给出的 $\mathbf u$。同片四种条件各赋基础权重 $1/4$，第二阶段还乘以原训练集与配对子集相应类别的频率之比。两阶段的 $(\lambda_W,\lambda_b)$ 依次为 $(2,0.001)$ 与 $(3,1)$。推理时固定全部参数，不读取待判语段的参考标签。
+
+配对子集按三个参考类别各取 52 段。若不调整权重，模型会把人为均衡的类别比例当成更大训练集的比例。上述频率比用于减轻这种抽样偏差，无法消除语言和场景变化造成的分布差异。另一组消融曾加入标签词元总概率及有效人脸帧比例。在 192 条开发记录中，它对 14 个中性候选的处理与 C 完全相同。采用 C 可避免复核器额外依赖这些质量字段。
+
+\subsubsection{中性候选的收益与保护阈值}\label{sec:c2guard}
+
+\keyterm{用两种尺度衡量一次改判}
+对 $t\to0$，预期净命中为 $g_A=\pi_0-\pi_t$。如果只看命中数，往往会忽视样本较少的中性类。令 $D_k$ 表示训练参照中真实类别与预测类别为 $k$ 的占比之和，$F_k$ 为该类 F1。第~\ref{sec:checks} 节将推导一次改判的宏平均 F1 边际收益 $g_F$。对于中性候选，
+\begin{equation}
+ \begin{aligned}
+ g_F(t,0)&=\frac{2\pi_0-F_0}{3D_0}
+          -\frac{2\pi_t-F_t}{3D_t},\\
+ U_0&=\tfrac12\big[g_A(t,0)+g_F(t,0)\big].
+ \end{aligned}
+ \label{eq:uc}
+\end{equation}
+C 让两个目标等权。收益非正只说明改判缺乏预期优势，不能排除真实类别为 $o$ 的情况。为保护本来能够改对的中性样本，C 还要求存在支持教师正确的证据。其否决条件为
+\begin{equation}
+ \text{撤销中性改判}\quad\Longleftrightarrow\quad
+ U_0\le 0\ \land\ \pi_t>\theta .
+ \label{eq:neutral}
+\end{equation}
+因此恰好 $\pi_t=\theta$ 时继续保留中性候选。原方案 C 对其余方向的共识候选直接放行。
+
+\keyterm{阈值来自哪些样本}
+阈值针对一类具体的损失，即复核器把本已正确的中性改判撤销。训练时找出 $c=0,\ t\ne0,\ Y=0$ 的 24 条折外记录，按原始视频归为 11 个来源。若某来源出现多次，只保留其中最大的 $\pi_t$，使每个来源只贡献一个值。将这些最大值按降序排列为 $q_{(1)}\ge\cdots\ge q_{(G)}$，采用
+\begin{equation}
+ j=\lfloor0.20(G+1)\rfloor,\quad
+ \theta=\begin{cases}q_{(j)},&j\ge1,\\1,&j=0.\end{cases}
+ \label{eq:theta}
+\end{equation}
+此处 $G=11$，取第二大值 $\theta\approx0.721356$。系数 $0.20$ 是训练阶段设置的保护预算。由于样本少且同源片段相关，这个经验分位数无法保证新数据中的错误否决率不超过 $20\%$。
+
+\keyterm{两项条件会不会互相抵消}
+为分析冻结参数下的实际边界，定义 $a'_k=1+2/(3D_k)$ 和 $b'_k=F_k/(3D_k)$。代入\nref{eq:uc}，并利用 $\pi_0\le1-\pi_t$，
+\begin{equation}
+ \begin{aligned}
+ 2U_0&=a'_0\pi_0-a'_t\pi_t-b'_0+b'_t\\
+ &\le a'_0-b'_0+b'_t-(a'_0+a'_t)\pi_t .
+ \end{aligned}
+ \label{eq:upper}
+\end{equation}
+对固定的 $\pi_t$，把剩余概率全部分配给中性，就得到了最有利于改判的收益上界。于是，只要收益为正，教师正确概率必满足
+\begin{equation}
+ U_0>0\ \Longrightarrow\
+ \pi_t<\tau_{d,t}=\frac{a'_0-b'_0+b'_t}{a'_0+a'_t}.
+ \label{eq:cut}
+\end{equation}
+用表~\ref{tab:refstats}对应的未舍入统计量遍历四种输入与两个初判方向，八个上限介于 $0.64026$ 与 $0.67064$ 之间，均小于 $\theta$。因此，当前配置下只要 $\pi_t>\theta$，即使把剩余概率都给中性，收益也已经为负。对已进入中性复核的候选，完整否决条件在这套参数下等价于 $\pi_t>\theta$。图~\ref{fig:neutralregion}给出了完整输入、教师判负时的几何解释。
+
+\begin{figure}[!htb]
+ \paperdiagram{neutral-region}
+ \caption{中性复核的可行域。斜边表示 $\pi_t+\pi_0=1$。收益非正的区域中，只有超过竖虚线的部分回到 T。图中两点为下文构造算例。}
+ \label{fig:neutralregion}
+\end{figure}
+
+这一性质取决于冻结的类别统计、目标权重和阈值。若重新训练，需重新比较 $\tau_{d,t}$ 与 $\theta$。算法~\ref{alg:origC}保留程序中的双条件。第~\ref{sec:checks} 节的负转正复核不采用这个阈值，不能照此简化。
+
+\keyterm{只改变教师分差的两次推演}
+令三路模态完整，$\mathbf p^L=\mathbf p^H=(0.10,0.80,0.10)$。第一次取 $\mathbf p^T=(0.55,0.35,0.10)$，HT 为 $(0.325,0.575,0.100)$。冻结复核器给出 $\pi_t=0.6844,\ \pi_0=0.2174$，$U_0=-0.3104$。尽管收益非正，教师正确概率未超过保护阈值，C 仍采用中性。
+
+第二次仅将 T 的负向分数提高 $0.05$，中性分数相应降低 $0.05$。HT 仍首选中性，但 $\pi_t$ 升至 $0.7223$，$\pi_0$ 降至 $0.1853$，$U_0=-0.4124$。两项否决条件同时成立，C 保留负向。此时教师原始负向分数只有 $0.60$，若误将它与 $\theta$ 比较，就会得到相反的结果。
+
+\begin{figure*}[!t]
+ \paperdiagram{consensus-audit}
+ \caption{从 B 到 C 再到 C2 的决策路径核对。按历史五套及 EmotionTalk 复测封存的分支分数逐条回放，统计各节点通过或返回的次数。原始片段在不同条件下会重复出现。图中没有使用参考类别，数量只描述决策路径。}
+ \label{fig:audit}
+\end{figure*}
+
+\subsubsection{原方案 C 的执行过程与逐步核对}\label{sec:c2audit}
+
+算法~\ref{alg:origC}返回原方案 C 的判断 $y_C$、共识输出 $c$ 和当前步骤的状态。R0、R1、R2 表示已经结束。若状态为“放行”，原方案 C 采用 $c$，C2 才会继续检查声音是否缺失、是否发生负向转正向。该接口使两种方案能够在相同的分支分数上逐条对照。
+
+\begin{algorithm}[!htb]
+ \caption{共识方案 B 与原融合算法 C}\label{alg:origC}
+ \small\linespread{1.04}\selectfont
+ \begin{algorithmic}[1]
+ \Require 当前证据 $\mathcal E=(\mathbf p^L,\mathbf p^H,\mathbf p^T,S_L,S_T)$，条件 $d$
+ \Ensure 原方案方向 $y_C$，共识输出 $c$，状态 $r$
+ \If{T 证据不足}
+   \State \Return $(\bot,\bot,\mathrm{R0})$
+ \EndIf
+ \State $t\gets\ell_T$
+ \If{L 或 H 证据不足，或 $\ell_L\ne\ell_H$，或 $\ell_H=t$}
+   \State \Return $(t,t,\mathrm{R1})$
+ \EndIf
+ \State $h\gets\ell_H$，$\mathbf p^{HT}\gets(\mathbf p^H+\mathbf p^T)/2$
+ \If{$p^{HT}_h<\max_{k\ne h}p^{HT}_k$}
+   \State \Return $(t,t,\mathrm{R1})$
+ \EndIf
+ \State $c\gets h$ \qquad \textnormal{至此完成方案 B}
+ \If{$c=0$}
+   \State $(g_A,g_F,\pi_t)\gets\operatorname{Gain}(t,0,d,\mathcal E)$
+   \If{$g_A+g_F\le0$ 且 $\pi_t>\theta$}
+     \State \Return $(t,c,\mathrm{R2})$
+   \EndIf
+ \EndIf
+ \State \Return $(c,c,\text{放行})$
+ \end{algorithmic}
+\end{algorithm}
+
+\keyterm{检查复核究竟拦下了什么}
+在表~\ref{tab:devbasis}的开发记录中，B 提出 14 次转中性建议。其中 6 次改对、2 次改错、6 次仍错。C 放行 11 次，保留全部 6 次纠错，同时拦下 1 次改错和 2 次改后仍错。故 C 相对 B 净增加一次命中。直接选 HT 在同一开发集上仍比 C 多命中两次。这说明限制改判范围既可能挡住错误，也可能错过正确候选。
+
+\keyterm{核对实际运行路径}
+图~\ref{fig:audit}按同一规则回放 $30\,988$ 条封存记录，其中 12 条因原片超长未进入判定。余下 $30\,976$ 次中，L 与 H 同向且不同于 T 的有 $8\,671$ 次，HT 只支持其中 $4\,774$ 次。若省去 HT 检验，将多提出 $3\,897$ 次改判。
+
+在 $2\,893$ 次中性候选中，$263$ 次收益为正，$1\,871$ 次收益非正但受到保护，$759$ 次返回教师。加上 $1\,881$ 次其他方向的候选，C 最终接受 $4\,015$ 次改判。C2 在此基础上又撤销 $543$ 次，保留 $3\,472$ 次。这里的次数只回答每项规则影响多少判断。一次撤销究竟是纠错还是改错，还需与参考标签配对核对。

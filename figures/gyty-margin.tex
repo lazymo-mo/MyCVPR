@@ -1,0 +1,31 @@
+% !TEX root = ../SaliencyCN.tex
+% T=(.50,.15,.35), H=(.10,.10,.80)，两次只变 L。横轴 [0,1]，每单位纵向分差 300pt。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.6}{10.3}\selectfont,
+ every node/.style={align=center,text=ink,inner sep=0pt},
+ axis/.style={draw=rulegray,line width=.65pt,-{Stealth[length=3.5pt,width=3.4pt]}}]
+ \fill[jade!4] (36,31) rectangle (207,115);
+ \fill[rust!5] (36,13) rectangle (207,31);
+ \draw[rulegray!70,dash pattern=on 2pt off 2pt] (207,13)--(207,113.5)--(36,113.5);
+ \draw[axis] (36,13)--(36,128);
+ \draw[axis] (29,31)--(228,31);
+ \node[anchor=east] at (30,126) {$\delta_-(\lambda)$};
+ \node[anchor=east] at (27,34) {$0$};
+ \node[anchor=east] at (27,20) {$-0.025$};
+ \node[anchor=east] at (27,53.5) {$0.075$};
+ \node[anchor=east] at (27,113.5) {$0.275$};
+ \node at (232,36) {$\lambda$};
+ \node at (36,3) {LT\enspace $(0)$};
+ \node at (207,3) {HT\enspace $(1)$};
+ \draw[jade,line width=1.42pt] (36,53.5)--(207,113.5);
+ \fill[jade] (36,53.5) circle[radius=2.35pt];
+ \draw[rust,dash pattern=on 4pt off 2pt,line width=1.35pt] (36,23.5)--(207,113.5);
+ \draw[rust,fill=white,line width=.94pt] (34,21.5) rectangle (38,25.5);
+ \fill[ink] (207,113.5) circle[radius=2.35pt];
+ \node[text=jade] at (85,93) {\textbf{两端均领先}};
+ \node[text=rust] at (158,59) {\textbf{仅 HT 领先}};
+ \draw[ink,fill=white,line width=.85pt] (50.25,31) circle[radius=2.3pt];
+ \draw[rulegray,thin] (52,29.5)--(65,19)--(76,19);
+ \node[anchor=west,text=rulegray] at (79,19) {并列\enspace $\lambda=1/12$};
+\end{tikzpicture}%
+}

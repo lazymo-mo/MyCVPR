@@ -1,0 +1,34 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.65}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{8.9}{10.5}\selectfont},
+ link/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={link,-{Stealth[length=3.6pt,width=3.5pt]}},
+ tip/.style={arr,draw=jade},
+ metainput/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[emph,anchor=west] at (0,125) {输入组合};
+ \node[emph] at (151,125) {正则化参数 $C_H$};
+ \draw[ink!75] (0,115)--(239,115);
+ \foreach \pos/\tag in {84/0.002,128/0.01,172/0.05,216/0.25}
+  \node at (\pos,105) {$\tag$};
+ \foreach \yy/\lbl in {86/仅融合块,62/三单模态块,38/全部四块,14/四块加约束}
+  \node[anchor=west] at (0,\yy) {\lbl};
+ \foreach \x/\y/\val in {
+ 84/86/41.065,128/86/42.905,172/86/43.258,216/86/42.259,
+ 84/62/39.530,128/62/39.507,172/62/41.691,216/62/40.179,
+ 84/38/43.282,128/38/42.669,172/38/40.673,216/38/39.426,
+ 84/14/43.255,128/14/39.136,172/14/36.708,216/14/32.501}{
+   \pgfmathsetmacro{\shadepct}{4+(\val-32)*1.95}
+   \fill[jade!\shadepct] (\x-20.8,\y-10.5) rectangle ++(41.6,21);
+   \node at (\x,\y) {\val};
+ }
+ \foreach \x/\y in {172/86,172/62,84/14}
+  \draw[ink,line width=.9pt] (\x-20.4,\y-10.1) rectangle ++(40.8,20.2);
+ \fill[jade] (63.2,27.5) rectangle ++(41.6,21);
+ \node[text=white,font=\sffamily\bfseries\fontsize{8.8}{10}\selectfont] at (84,38) {43.282};
+\end{tikzpicture}%
+}

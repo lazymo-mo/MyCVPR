@@ -1,0 +1,317 @@
+% !TEX root = ../SaliencyCN.tex
+% 对应 emotion_assistant/c2/decision.py 和 frozen/light_mer_directional.py。
+\section{基于多模型共识与条件复核的\texorpdfstring{\newline}{ }C2 情绪识别算法}\label{sec:c2}
+
+当教师分支将发言判为负向，而轻量模型倾向正向时，仅凭两个分类结果无法判断哪一方更可信。C2 将这个问题分为两步。第一步检验轻量模型的两种读出是否一致，以及分类头给出的分差能否抵消教师对原类的偏好。第二步只对满足条件的改判进行复核。图~\ref{fig:c2modules}给出三个分支的数据来源，图~\ref{fig:decision}给出从初判到输出的决策过程。
+
+\begin{figure*}[!t]
+ \paperdiagram{c2-modules}
+ \caption{C2 的输入、特征提取与分支计算。上路从同一次 Light-MER 前向计算得到 L 和 H，下路由复合教师独立提取所需表征。两路分别记录实际可用模态。灰色虚线标出随分数传入决策模块的条件信息。}
+ \label{fig:c2modules}
+\end{figure*}
+
+\subsection{多模态数据预处理与特征提取}\label{sec:c2input}
+下文以一个语段为单位，省略下标 $i$，用 $-,0,+$ 简记第~\ref{sec:system} 节的三类方向。输入条件 $d$ 取完整、缺文字、缺画面或缺音频。令 $\mathcal A_d\subseteq\mathcal M$ 为允许输入的模态集合，$S_L,S_T\subseteq\mathcal A_d$ 为轻量模型与教师实际取得的模态集合。完整输入只表示三路均获准使用，仍可能因声音过弱或人脸检测失败而缺失一路。
+
+\keyterm{音频重采样与分窗}
+轻量分支将音轨转换为 16\,kHz 单声道浮点波形。没有音轨、解码后为空或峰值绝对值低于 $0.002$ 时，不产生音频特征。设有效波形长 $N$，窗长 $W=32\,000$ 个采样点。短于两秒时在末尾补零，令 $N'=\max(N,W)$。第 $j$ 个窗口的起点为
+\begin{equation}
+ b_j=\left\lfloor\frac{j(N'-W)}{7}\right\rfloor,\qquad j=0,\ldots,7 .
+ \label{eq:window}
+\end{equation}
+这使首窗从语段起点开始，末窗覆盖结尾。短语段的八个窗口可能完全相同。每窗减去自身均值后送入中文 HuBERT 编码器\cite{hsu2021hubert}。记第 $j$ 窗第 $\ell$ 层在时刻 $s$ 的隐向量为 $\mathbf h^{(\ell)}_{js}$，末层编号为 $K$，每窗有 $U$ 个输出时刻。对末四层和各时间位置求平均
+\begin{equation}
+ \mathbf u^a_j=\frac{1}{4U}
+ \sum_{\ell=K-3}^{K}\sum_{s=1}^{U}\mathbf h^{(\ell)}_{js}.
+ \label{eq:hubert}
+\end{equation}
+
+\keyterm{抽帧与人脸表征}
+对共 $F$ 帧的视频，取索引 $\lfloor jF/8\rfloor$ 并去重。先用文字检测器遮盖画面字幕，再以 YuNet 定位人脸，降低缺文字实验经由字幕重新引入台词的风险。每帧选择检测框面积与置信度乘积最大的人脸，短边小于 24 像素时跳过该帧。将扩展裁剪区域缩放至 $224\times224$，用 CLIP ViT-B/16 提取 $\mathbf u^v_j$\cite{radford2021clip}。有效裁剪不足八张时重复末张，一张也没有时将画面标为缺失。
+
+\keyterm{语音转写与文本表征}
+具备参考文本的离线实验直接读取该段文字。桌面端获得授权后可通过本地 SenseVoice 转写\cite{an2024funaudiollm}。将转写分词后得到词元嵌入序列，空转写不生成文本特征。缺音频条件可使用独立提供的参考文字，缺文字条件则同时关闭文本读取和自动转写。各条件分开推理，复核只访问当前语段在当前条件下的输出。
+
+\input{sections/c2-branches}
+
+\input{sections/c2-consensus}
+
+\begin{figure*}[!t]
+ \paperdiagram{decision}
+ \caption{C2 的共识与条件复核流程。框中首行给出复核的适用范围。横向箭头表示条件不适用或复核已通过，向下箭头表示流程提前结束。R0 至 R7 与算法~\ref{alg:c2}的八种返回结果一一对应。}
+ \label{fig:decision}
+\end{figure*}
+
+\subsection{C2 条件复核算法}\label{sec:checks}
+
+C2 保留\nref{eq:neutral}，再检查声音缺失时的稳定性和负向转正向时的改判风险。三项检查按图~\ref{fig:decision}的顺序执行。未触发的检查直接跳过，已触发的检查一旦否决候选，立即返回教师初判。
+
+\keyterm{缺音频保护的触发条件}
+声音通道提供语调和重音信息。去掉声音后，即使 L 与 H 的首选相同，两者对新类别的支持幅度也可能不同。令 $d_{\neg a}$ 表示明确屏蔽音频的输入条件，定义
+\begin{equation}
+ A=\ind{d=d_{\neg a}\ \lor\ a\notin S_L\cap S_T}.
+ \label{eq:noaudio}
+\end{equation}
+因此，即使请求完整输入，只要任一侧没有真正取得声音，也要执行保护。输入条件 $d$ 仍用于索引原有训练统计量，不因实际提取失败而改变。
+
+\keyterm{从连续权重到两个端点}
+保持教师权重为 $1/2$，令 $\lambda\in[0,1]$ 连续改变轻量侧两种读出的相对权重，
+\begin{equation}
+ \mathbf p(\lambda)=
+ \tfrac12\big[\mathbf p^T+(1-\lambda)\mathbf p^L+\lambda\mathbf p^H\big].
+ \label{eq:convex}
+\end{equation}
+对任一竞争类 $k\ne c$，记 $\delta^B_k=p^B_c-p^B_k$。将\nref{eq:convex}的第 $c$ 个分量减去第 $k$ 个分量，
+\begin{equation}
+ \begin{aligned}
+ \delta_k(\lambda)
+ &=\tfrac12\big[\delta^T_k+(1-\lambda)\delta^L_k+\lambda\delta^H_k\big]\\
+ &=(1-\lambda)\delta^{LT}_k+\lambda\delta^{HT}_k .
+ \end{aligned}
+ \label{eq:margin}
+\end{equation}
+当斜率非负时最小值在左端取得，斜率为负时在右端取得。再对所有竞争类取最小值，得到最不利情况下的领先幅度
+\begin{equation}
+ \Gamma(c)=\min_{k\ne c}\min_{\lambda\in[0,1]}\delta_k(\lambda)
+ =\min_{k\ne c}\min\{\delta^{LT}_k,\delta^{HT}_k\}.
+ \label{eq:stable}
+\end{equation}
+由此，$\Gamma(c)>0$ 是候选在整个区间唯一领先的充要条件。$A=1$ 时只需比较两个端点各自的两个分差。即使 HT 的并列按共识规则选中了 H，零分差仍会使本项复核失败。图~\ref{fig:margin}给出了端点符号不同的情形。该结论限于改变读出权重，不能推断恢复声音后的类别。
+
+\begin{figure}[!htb]
+ \paperdiagram{margin}
+ \caption{缺音频时，正向候选相对负向初判的分差。两条直线共用同一 HT 端点。虚线在 $\lambda=1/12$ 时出现并列，因而无法通过全区间检验。数值取自第~\ref{sec:c2trace} 节的构造算例。}
+ \label{fig:margin}
+\end{figure}
+
+\keyterm{一次改判对准确率的贡献}
+令 $Y$ 为当前语段的未知参考类别。把预测从 $t$ 改为 $c$，命中数的变化为 $X=\ind{Y=c}-\ind{Y=t}$。当 $Y$ 为候选类、原类或第三类时，$X$ 依次为 $1,-1,0$。记分支分数与实际可用模态为 $\mathcal E$，由\nref{eq:risk}估计条件期望，
+\begin{equation}
+ \begin{aligned}
+ g_A(t,c)&=\mathbb E[X\mid\mathcal E]\\
+ &=(+1)\pi_c+(-1)\pi_t+0(1-\pi_t-\pi_c)\\
+ &=\pi_c-\pi_t .
+ \end{aligned}
+ \label{eq:gainacc}
+\end{equation}
+在包含 $n$ 次判断的同一评测组内，仅这一次改判对准确率的预期贡献为 $g_A/n$。算法比较的是去掉公共正因子 $1/n$ 后的值。
+
+\keyterm{Macro-F1 的边际增量}
+准确率只计命中次数，而宏平均 F1 对各类等权。固定输入条件 $d$，以训练集折外教师预测为参照。设 $C_{ij}$ 为真实类别 $i$、预测类别 $j$ 的样本占比。对类别 $k$ 定义
+\begin{equation}
+ \begin{aligned}
+ a_k&=\sum_j C_{kj},\quad b_k=\sum_i C_{ik},\quad w_k=C_{kk},\\
+ D_k&=a_k+b_k,\qquad F_k=\frac{2w_k}{D_k}.
+ \end{aligned}
+ \label{eq:moments}
+\end{equation}
+这里 $D_k$ 为该类真实占比与预测占比之和。由 $2\mathrm{TP}+\mathrm{FP}+\mathrm{FN}$ 等于真实数与预测数之和，可得上式的类别 F1。三类宏平均为 $\bar F=\tfrac13\sum_k F_k$。
+
+把占比为 $\epsilon$ 的预测转入类别 $k$ 时，该类真实占比不变，预测占比增加 $\epsilon$，期望命中占比增加 $\epsilon\pi_k$。令 $\Phi_k(\epsilon)$ 为该类对 $\bar F$ 的贡献。将变化前后两式通分，
+\begin{equation}
+ \begin{aligned}
+ \Phi_k(\epsilon)&=\frac{2(w_k+\epsilon\pi_k)}{3(D_k+\epsilon)},\\
+ \Phi_k(\epsilon)-\Phi_k(0)
+ &=\frac{2\epsilon(\pi_kD_k-w_k)}{3D_k(D_k+\epsilon)}\\
+ &=\epsilon\,\frac{2\pi_k-F_k}{3(D_k+\epsilon)} .
+ \end{aligned}
+ \label{eq:fchange}
+\end{equation}
+除以 $\epsilon$ 并令其趋于零，得到
+\begin{equation}
+ M_k=\Phi'_k(0)=\frac{2\pi_k-F_k}{3D_k}.
+ \label{eq:marginal}
+\end{equation}
+一次改判将同等份额从原类移到候选类。第三类的预测数和命中数均保持不变。于是
+\begin{equation}
+ \begin{aligned}
+ \Delta\bar F
+ &=\Phi_c(\epsilon)-\Phi_c(0)+\Phi_t(-\epsilon)-\Phi_t(0)\\
+ &=\epsilon\,\underbrace{(M_c-M_t)}_{g_F(t,c)}
+    +O(\epsilon^2).
+ \end{aligned}
+ \label{eq:gainmacro}
+\end{equation}
+这解释了两类收益的区别。$g_A$ 只取决于两个类别的条件概率，$g_F$ 还取决于原有类别表现以及分母 $D_k$。当 $D_k$ 较小时，同样的预测变化对该类 F1 影响更大。表~\ref{tab:refstats}列出本项目的参照值。
+
+\begin{table}[!htb]
+ \centering\small
+ \caption{训练集折外预测的参照量。$D_k$ 为真实占比与预测占比之和，$F_k$ 为类别 F1。计算使用未舍入的原值。}
+ \label{tab:refstats}
+ \setlength{\tabcolsep}{1.6pt}
+ \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lrrrrrr@{}}
+ \toprule
+ &\multicolumn{2}{c}{负向}&\multicolumn{2}{c}{中性}&\multicolumn{2}{c}{正向}\\
+ \cmidrule(lr){2-3}\cmidrule(lr){4-5}\cmidrule(lr){6-7}
+ 条件 & $D_-$ & $F_-$ & $D_0$ & $F_0$ & $D_+$ & $F_+$\\
+ \midrule
+ 完整   & 0.9498 & 0.8613 & 0.1994 & 0.4203 & 0.8508 & 0.8598\\
+ 缺文字 & 0.9392 & 0.8357 & 0.2427 & 0.3795 & 0.8181 & 0.8232\\
+ 缺画面 & 0.9549 & 0.8509 & 0.1935 & 0.3952 & 0.8517 & 0.8318\\
+ 缺音频 & 0.9585 & 0.8361 & 0.1889 & 0.3659 & 0.8526 & 0.8352\\
+ \bottomrule
+ \end{tabular*}
+\end{table}
+
+\keyterm{负向转正向的联合判据}
+原方案 C 会直接采纳从负向到正向的共识。C2 对这一方向增加限制。此时 $t=-1$，$o=+1$，\nref{eq:risk}的第三项恰为正向概率。代入\nref{eq:gainacc}和\nref{eq:gainmacro}，改判须同时满足
+\begin{equation}
+ \pi_+>\pi_-,\qquad
+ \frac{2\pi_+-F_+}{D_+}>\frac{2\pi_--F_-}{D_-}.
+ \label{eq:cross}
+\end{equation}
+任一收益等于零或为负时保留负向。正向转负向不使用这项检查，因而该设计可能减少负向漏判，也可能阻止本可纠正的正向误判。风险估计基于训练分布，多个改判还会共同改变 F1 的分母，局部预期收益不能保证整组实测指标上升。
+
+\subsection{算法伪代码、九种类别组合、\texorpdfstring{\newline}{}八种决策结果及实例推演}\label{sec:c2trace}
+
+\keyterm{九种类别组合}
+表~\ref{tab:nine}的对角线表示无新候选。六种改判都可能触发缺音频保护，其中两种先做中性复核，一种还要做负转正复核。
+
+\begin{table}[!htb]
+ \centering\small
+ \caption{初判 $t$ 与共识输出 $c$ 的九种组合。N 为中性复核，A 为缺音频时的端点检验，P 为负转正复核。箭头表示执行顺序。两侧均取得声音时跳过 A。}
+ \label{tab:nine}
+ \setlength{\tabcolsep}{3pt}
+ \begin{tabular*}{\columnwidth}{@{\extracolsep{\fill}}lccc@{}}
+ \toprule
+ 初判 $\backslash$ 候选 & 负向 & 中性 & 正向\\
+ \midrule
+ 负向 & 保留 T & N $\to$ A & A $\to$ P\\
+ 中性 & A & 保留 T & A\\
+ 正向 & A & N $\to$ A & 保留 T\\
+ \bottomrule
+ \end{tabular*}
+\end{table}
+
+\keyterm{决策与返回}
+模型加载失败或输入超长时，调用端报告异常。算法~\ref{alg:c2}对正常返回的分支结果进行决策，教师证据不足时返回 $\bot$，不生成分数。对于有效初判，令 $z=1$ 表示最终采用新候选，$z=0$ 表示保留初判。传给第~\ref{sec:system} 节的方向和支持分数为
+\begin{equation}
+ \begin{aligned}
+ (\hat y,\mathbf s)&=
+ \begin{cases}
+ (c,\mathbf p^{HT}),&z=1,\\
+ (t,\mathbf p^T),&z=0,
+ \end{cases}
+ \quad s^\star=s_{\hat y}.
+ \end{aligned}
+ \label{eq:display}
+\end{equation}
+风险概率 $\boldsymbol\pi$ 用来决定是否改判，LT 用来检查稳定性。两者都不替代界面展示的 $\mathbf s$。
+
+\begin{algorithm}[!htb]
+ \caption{C2 单语段情绪识别与条件复核}\label{alg:c2}
+ \small\linespread{1.04}\selectfont
+ \begin{algorithmic}[1]
+ \Require 语段 $I$，输入条件 $d$，冻结模型与复核参数
+ \Ensure 方向 $\hat y$，分数向量 $\mathbf s$，返回编号 $R$
+ \State 按 $\mathcal A_d$ 读取 $I$，提取可用声画与文本特征
+ \State 同一次前向计算得到 $\mathbf p^L,\mathbf h,S_L$
+ \State 由\nref{eq:head}求 $\mathbf p^H$，由教师得到 $\mathbf p^T,S_T$
+ \State $\mathcal E\gets(\mathbf p^L,\mathbf p^H,\mathbf p^T,S_L,S_T)$
+ \State $(y_C,c,r)\gets$ 算法~\ref{alg:origC}$(\mathcal E,d)$
+ \If{$r=\mathrm{R0}$}
+   \State \Return $(\bot,\bot,\mathrm{R0})$
+ \EndIf
+ \If{$r\in\{\mathrm{R1},\mathrm{R2}\}$}
+   \State \Return $(y_C,\mathbf p^T,r)$
+ \EndIf
+ \State $t\gets\ell_T$，$\mathbf p^{HT}\gets(\mathbf p^H+\mathbf p^T)/2$
+ \State $P\gets(t=-1\ \land\ c=+1)$
+ \State $A\gets\ind{d=d_{\neg a}\ \lor\ a\notin S_L\cap S_T}$
+ \If{$A=1$ 且 $\Gamma(c)\le0$}
+   \If{$P$}
+     \State \Return $(t,\mathbf p^T,\mathrm{R4})$
+   \EndIf
+   \State \Return $(t,\mathbf p^T,\mathrm{R3})$
+ \EndIf
+ \If{$P$}
+   \State $(g_A,g_F,\pi_t)\gets\operatorname{Gain}(t,c,d,\mathcal E)$
+   \If{$\min(g_A,g_F)\le0$}
+     \State \Return $(t,\mathbf p^T,\mathrm{R5})$
+   \EndIf
+   \State \Return $(c,\mathbf p^{HT},\mathrm{R6})$
+ \EndIf
+ \State \Return $(c,\mathbf p^{HT},\mathrm{R7})$
+ \end{algorithmic}
+\end{algorithm}
+
+算法~\ref{alg:gain}给出两类复核共用的收益计算。$\mathcal E$ 包含三条分支的分数与实际模态集合。中性改判与负转正互斥，一次决策至多调用一次风险模型，无需再次提取特征。
+
+\begin{algorithm}[!htb]
+ \caption{改判收益计算 $\operatorname{Gain}(t,c,d,\mathcal E)$}\label{alg:gain}
+ \small\linespread{1.04}\selectfont
+ \begin{algorithmic}[1]
+ \Require 极性初判 $t$，新候选 $c$，条件 $d$，当前证据 $\mathcal E$
+ \Ensure 预期净命中 $g_A$，边际收益 $g_F$，原类概率 $\pi_t$
+ \State $o\gets-t$，依次按 $(t,0,o)$ 确定三个输出位置
+ \State 由 $S_T,S_L$ 得到缺失标记 $\mathbf m_T,\mathbf m_L$
+ \State 由\nref{eq:ratios}计算 $\mathbf r$ 和各分支相对原类的分差
+ \State 拼接教师特征 $\boldsymbol\phi$，含交互项 $\mathbf r\mathbf m_T^\top$
+ \State $\mathbf u\gets W_T\boldsymbol\phi+\mathbf b_T$
+ \State 将 L、H 的四个分差与\nref{eq:conflictfeatures}拼接为 $\boldsymbol\psi$
+ \State $\mathbf z\gets\mathbf u+W_R\boldsymbol\psi+\mathbf b_R$
+ \State $\boldsymbol\pi\gets\operatorname{softmax}(\mathbf z-\max_j z_j\,\mathbf 1)$
+ \State 按 $d$ 读取两类的 $(D_t,F_t)$ 与 $(D_c,F_c)$
+ \State $M_t\gets(2\pi_t-F_t)/(3D_t)$
+ \State $M_c\gets(2\pi_c-F_c)/(3D_c)$
+ \State \Return $(\pi_c-\pi_t,M_c-M_t,\pi_t)$
+ \end{algorithmic}
+\end{algorithm}
+
+\begin{table}[!htb]
+ \centering\small
+ \caption{八种决策结果与分数来源。编号按判断原因区分，R4 在计算负转正收益之前返回。}
+ \label{tab:returns}
+ \setlength{\tabcolsep}{3pt}
+ \begin{tabularx}{\columnwidth}{@{}lYc@{}}
+ \toprule
+ 编号 & 触发原因 & 分数来源\\
+ \midrule
+ R0 & 教师证据不足，暂缓判断 & 无\\
+ R1 & 无新候选，或共识与初判相同 & T\\
+ R2 & 中性候选未通过原方案 C 的复核 & T\\
+ R3 & 其他改判未通过缺音频保护 & T\\
+ R4 & 负转正未通过缺音频保护 & T\\
+ R5 & 负转正至少一项收益不为正 & T\\
+ R6 & 负转正通过全部适用检查 & HT\\
+ R7 & 其余新候选通过全部适用检查 & HT\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+R4 和 R5 最终都保留负向，但原因不同。R4 在端点检验时就已返回，不能据此认定双收益检验也会失败。要区分两项检查各自拦下的改判，需固定分支分数并分别关闭其中一项，再对照最终类别。
+
+\keyterm{构造算例}
+固定缺音频条件，两路均取得画面与文字。按负向、中性、正向的顺序，设 $\mathbf p^T=(0.50,0.15,0.35)$，$\mathbf p^H=(0.10,0.10,0.80)$，则 $\mathbf p^{HT}=(0.30,0.125,0.575)$。下列三次计算只改变 $\mathbf p^L$，均满足 $t=-1,c=+1$，因而跳过中性复核。算例使用构造的分支分数和项目冻结的风险模型，未使用测试标签。
+
+\textbf{端点检验未通过。}
+取 $\mathbf p^L=(0.40,0.10,0.50)$。虽然 L 首选正向，LT 却为 $(0.45,0.125,0.425)$，正向相对负向的分差为 $-0.025$。由\nref{eq:margin}可得 $\delta_-(\lambda)=-0.025+0.30\lambda$。在靠近 LT 的一段区间内负向占优，流程在 R4 结束，返回负向及分数 $0.50$。
+
+\textbf{收益检验未通过。}
+设 L 为 $(0.30,0.10,0.60)$，最小端点分差升为 $0.075$。此时风险模型给出 $\boldsymbol\pi\approx(0.44775,0.11110,0.44115)$。即使候选在两个端点都领先，正向正确的估计概率仍低于负向，$g_A\approx-0.00660$，$g_F\approx-0.00224$。因此在 R5 保留初判。
+
+\textbf{两项复核均通过。}
+令 L 与 H 相同，两个端点重合，风险估计变为 $(0.43320,0.12090,0.44590)$。代入表~\ref{tab:refstats}中缺音频一行的数值，
+\begin{equation}
+ \begin{aligned}
+ g_A&\approx 0.44590-0.43320=0.0127,\\
+ M_+&\approx \frac{2(0.44590)-0.8352}{3(0.8526)}\approx0.0221,\\
+ M_-&\approx \frac{2(0.43320)-0.8361}{3(0.9585)}\approx0.0105,\\
+ g_F&\approx 0.0221-0.0105=0.0116 .
+ \end{aligned}
+ \label{eq:trace}
+\end{equation}
+按表~\ref{tab:returns}，系统在 R6 改判为正向，展示 HT 给出的 $0.575$。三次计算的 HT 相同，L 通过端点分差和风险估计改变了结果。
+
+\keyterm{复核对准确率的影响}
+固定分支输出时，C2 与 C 提出同一个候选，且沿用相同的中性复核。因此 C2 只可能撤销 C 已接受的改判。设 $\mathcal R$ 为新增检查拦下的语段集合。在同一条件的 $n$ 个语段中，集合外的命中数之差为零，故
+\begin{equation}
+ \begin{aligned}
+ \Acc_{\mathrm{C2}}-\Acc_{\mathrm C}
+ &=\frac{1}{n}\sum_{i\in\mathcal R}
+ \big(\ind{y_i=t_i}-\ind{y_i=c_i}\big)\\
+ &=\frac{n_{01}-n_{10}}{n}.
+ \end{aligned}
+ \label{eq:paired}
+\end{equation}
+$n_{01}$ 为回到教师后由错转对的次数，$n_{10}$ 为由对转错的次数。两者都判错时，回退虽会改变混淆矩阵，却不改变准确率。因此，验证复核规则时还需按类别追踪漏判的去向。

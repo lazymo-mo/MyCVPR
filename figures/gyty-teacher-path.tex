@@ -1,0 +1,47 @@
+% !TEX root = ../SaliencyCN.tex
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.65}{10.6}\selectfont,
+ every node/.style={text=ink,align=center,inner sep=0pt},
+ box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ accent/.style={box,draw=jade,fill=jade!5},
+ note/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.8}\selectfont},
+ emph/.style={font=\sffamily\bfseries\fontsize{8.9}{10.5}\selectfont},
+ link/.style={draw=ink,line join=round,line width=.73pt},
+ arr/.style={link,-{Stealth[length=3.6pt,width=3.5pt]}},
+ tip/.style={arr,draw=jade},
+ metainput/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \foreach \xa/\xb/\tag in {0/157/两组特征来源,182/302/按模态选两组输入,325/414/校准后的分数,440/509/教师初判}{
+  \node[anchor=west,emph] at (\xa,166) {\tag};
+  \draw[ink,line width=.9pt] (\xa,157)--(\xb,157);
+ }
+ \node[box,minimum width=157pt,minimum height=54pt] (q) at (78.5,119)
+  {\textbf{Qwen2.5-Omni-3B}\\[2pt]文字、声音、整帧、人脸\\[2pt]4 个上下文与 3 组局部统计};
+ \node[box,minimum width=157pt,minimum height=54pt] (d) at (78.5,49)
+  {\textbf{桌面端特征}\\[2pt]5 组分数的对数比\\[2pt]语音向量与 2 组质量指标};
+ \node[accent,minimum width=120pt,minimum height=54pt] (J) at (242,119)
+  {\textbf{联合头 J}\\[2pt]$7+8$ 个特征块\\[2pt]完整输入 $21\,279$ 维};
+ \node[box,minimum width=120pt,minimum height=54pt] (D) at (242,49)
+  {\textbf{桌面头 D}\\[2pt]8 个特征块\\[2pt]完整输入 $792$ 维};
+ \node[box,minimum width=89pt,minimum height=45pt] (jc) at (369.5,119)
+  {温度 $\tau_J$\\[1pt]中性偏移 $\eta_J$\\[1pt]$\mathbf q_J$};
+ \node[box,minimum width=89pt,minimum height=45pt] (dc) at (369.5,49)
+  {温度 $\tau_D$\\[1pt]中性偏移 $\eta_D$\\[1pt]$\mathbf q_D$};
+ \node[accent,minimum width=69pt,minimum height=124pt] (T) at (474.5,84)
+  {权重 $\rho_b$\\[8pt]$\downarrow$\\[6pt]\textbf{逐类加权}\\[2pt]$\mathbf p^T$\\[6pt]$\uparrow$\\[8pt]权重 $1-\rho_b$};
+ \draw[arr] (q.east)--(J.west);
+ \draw[arr] (d.east)--(D.west);
+ \draw[tip] (169,49)--(169,103)--(182,103);
+ \fill[jade] (169,49) circle[radius=1.45pt];
+ \draw[arr] (J.east)--(jc.west);
+ \draw[arr] (D.east)--(dc.west);
+ \draw[tip] (jc.east)--(440,119);
+ \draw[tip] (dc.east)--(440,49);
+ \node[note,anchor=west] (obs) at (0,3) {实际模态 $S_T$\quad 编码为掩码 $b$};
+ \draw[metainput] (obs.east)++(6,0)--(474.5,3)--(T.south);
+ \draw[metainput] (311,3)--(311,45);
+ \draw[metainput] (311,53)--(311,83)--(242,83)--(242,92);
+ \draw[metainput] (242,83)--(242,76);
+ \node[note,fill=white,inner xsep=4pt] at (220,3) {选择对应参数与输入列};
+ \node[note,fill=white,inner xsep=4pt] at (398,3) {查表取得 $\rho_b$};
+\end{tikzpicture}%
+}
