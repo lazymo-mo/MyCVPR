@@ -1,0 +1,33 @@
+% 示意组合只解释定义，不含测试样本或预测概率。正、负、中性均为明确方向。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.5}{10.5}\selectfont,
+ every node/.style={inner sep=0pt,align=center,text=ink},
+ category/.style={minimum width=34pt,minimum height=15pt,rounded corners=1.7pt,fill=ink!7},
+ tag/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.6}\selectfont}]
+ \draw[ink,line width=.8pt] (0,82)--(116,82) (139,82)--(236,82);
+ \foreach \x/\w in {18/声音,58/画面,98/文字,162/明确方向,213/分歧标记}
+    \node at (\x,92) {\textbf{\w}};
+ \foreach \y/\sound/\view/\word/\dirs/\flag in {
+   70/负向/缺失/负向/{-1}/0,
+   49/暂缓/缺失/负向/{-1}/0,
+   28/负向/正向/负向/{-1,+1}/1,
+   7/中性/暂缓/正向/{0,+1}/1}{
+   \foreach \x/\val in {18/\sound,58/\view,98/\word}{
+    \edef\lab{\val}\def\absent{缺失}\def\wait{暂缓}
+    \ifx\lab\absent
+      \node[category,fill=white,draw=rulegray!65,densely dashed,text=rulegray] at (\x,\y) {\val};
+    \else\ifx\lab\wait
+      \node[category,fill=white,draw=rulegray!70,text=rulegray] at (\x,\y) {\val};
+    \else
+      \node[category] at (\x,\y) {\val};
+    \fi\fi}
+   \draw[rulegray,-{Stealth[length=3.6pt,width=3.3pt]}] (120,\y)--(135,\y);
+   \node at (162,\y) {$\{\dirs\}$};
+   \ifnum\flag=1
+     \node[category,fill=rust!9,text=rust] at (213,\y) {有\enspace $1$};
+   \else
+     \node[category,fill=jade!7,text=jade] at (213,\y) {无\enspace $0$};
+   \fi
+ }
+\end{tikzpicture}%
+}

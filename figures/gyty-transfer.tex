@@ -1,0 +1,27 @@
+% 数据边界示意。语音消息和用于推荐的本地摘要相互独立。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.5}{10.6}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ box/.style={minimum height=20pt,minimum width=63pt,draw=ink!65,fill=ink!4,line width=.55pt,rounded corners=1.7pt},
+ arrow/.style={draw=ink,line width=.7pt,-{Stealth[length=3.6pt,width=3.6pt]}},
+ external/.style={arrow,draw=rust,dash pattern=on 2.8pt off 1.5pt}]
+ \fill[rulegray!6,rounded corners=2pt] (0,0) rectangle (155,131);
+ \node[anchor=west] at (5,121) {\textbf{本机处理}};
+ \node[text=rust] at (205,121) {\textbf{授权联网}};
+ \draw[rulegray!70,densely dashed] (165,0)--(165,131);
+ \node[box,fill=white] (clip) at (38,99) {识别摘要};
+ \node[box,fill=white] (local) at (117,99) {核对与练习};
+ \draw[arrow] (clip)--(local);
+ \node[box,fill=white] (message) at (38,63) {文字或转写};
+ \node[box,fill=white] (chat) at (117,63) {对话正文};
+ \draw[arrow] (message)--(chat);
+ \node[box,draw=jade,fill=jade!5] (guide) at (38,26) {本地引导};
+ \node[box,draw=jade,fill=jade!5] (output) at (117,26) {展示或朗读};
+ \draw[arrow,draw=jade] (message.south)--(guide.north);
+ \draw[arrow,draw=jade] (guide)--(output);
+ \node[box,minimum width=55pt,minimum height=30pt,draw=rust,fill=rust!6,text=rust] (online) at (205,49) {\textbf{DeepSeek}\\生成回复};
+ \node[text=rust,font=\sffamily\fontsize{8.1}{10}\selectfont] at (205,94) {可另行授权\\附加方向与\\分歧标记};
+ \draw[external,rounded corners=2pt] (chat.east)--(172,63)--(172,54)--(177.5,54);
+ \draw[external,rounded corners=2pt] (online.south)--(205,26)--(output.east);
+\end{tikzpicture}%
+}

@@ -1,0 +1,23 @@
+% 两条研究路径的接口与证据类型，与运行时系统架构分开绘制。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.6}{10.7}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ routeStep/.style={minimum width=107pt,minimum height=23pt,rounded corners=2pt,fill=ink!5,draw=ink!60,line width=.55pt},
+ rightstep/.style={routeStep,fill=jade!5,draw=jade!80},
+ flow/.style={draw=ink,line width=.7pt,-{Stealth[length=3.7pt,width=3.6pt]}}]
+ \node at (53.5,138) {\textbf{识别方法研究}};
+ \node[text=jade] at (182.5,138) {\textbf{交互与调节研究}};
+ \node[routeStep] (a) at (53.5,116) {统一标签与输入条件};
+ \node[routeStep] (b) at (53.5,81) {分析错误，设计复核};
+ \node[routeStep] (c) at (53.5,46) {同片对照与消融实验};
+ \node[rightstep] (d) at (182.5,116) {区分识别、自述与偏好};
+ \node[rightstep] (e) at (182.5,81) {定义用户操作与状态变化};
+ \node[rightstep] (f) at (182.5,46) {纠错、调整与授权测试};
+ \draw[flow] (a)--(b); \draw[flow] (b)--(c);
+ \draw[flow,draw=jade] (d)--(e); \draw[flow,draw=jade] (e)--(f);
+ \fill[ink!9,rounded corners=2pt] (0,0) rectangle (236,22);
+ \draw[flow] (c.south)--(53.5,22);
+ \draw[flow,draw=jade] (f.south)--(182.5,22);
+ \node at (118,11) {\textbf{端到端验证}\quad 核对发言、识别摘要、练习与反馈记录};
+\end{tikzpicture}%
+}
