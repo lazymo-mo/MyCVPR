@@ -3,7 +3,7 @@
 \raggedcolsend\clearpage
 \apphead{%
  \section{调节状态、测试用例与桌面界面}\label{app:ui}
- \noindent 各行分别说明一项操作的前提、输入和可观察的结果。准备阶段核对推荐依据，执行阶段核对步骤记录，复测与结果阶段核对评分和下一次请求。编号用于定位用例，不代表用户人数。\par\smallskip
+ \noindent 各行分别给出操作前提、输入与可观察结果。准备阶段核对推荐依据，执行阶段核对步骤记录，复测与结果阶段核对评分及下一次请求。编号仅用于定位测试用例，不能据此推算用户人数。\par\smallskip
  \centering\small
  \appcaption{table}{调节状态的边界用例。$Q$ 为准备，$E_0$ 为运行，$E_1$ 为暂停，$A$ 为复测，$R$ 为结果。各行给出应核对的实际字段。}{tab:appstates}
  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
@@ -25,8 +25,8 @@
  \end{tabularx}
 }
 
-\keyterm{自动化测试如何计数}
-表~\ref{tab:appsuites}按框架报告的用例计数。另行核对的 256 组推荐输入、表~\ref{tab:regreview}的 540 组复测输入、10 组摘要保留检查和图~\ref{fig:ordercheck}的 54 个回调检查点均不计入表内。
+\keyterm{自动化测试的计数范围}
+表~\ref{tab:appsuites}按测试框架报告的用例数统计。另行核验的 256 组推荐输入、表~\ref{tab:regreview}中的 540 组复测输入、10 组摘要保留检查以及图~\ref{fig:ordercheck}中的 54 个回调检查点均未计入表内。
 
 \begin{table}[!htb]
  \centering\small
@@ -55,11 +55,11 @@
  \end{tabularx}
 \end{table}
 
-\keyterm{界面上的核对位置}
-图~\ref{fig:uilab}和图~\ref{fig:uivisual}对照第~\ref{sec:experiments}~节的结果。图~\ref{fig:uihome}与图~\ref{fig:uirecognition}展示本机入口和 B 的重算结果。图~\ref{fig:uicorrect}与图~\ref{fig:uifeedback}跟踪 A 的纠正、推荐更新与复测。图~\ref{fig:uisummary}与图~\ref{fig:uivoice}另列回放和语音两种入口。截图来自本机程序，样例标题统一使用正文编号。
+\keyterm{界面与实验记录的对应关系}
+图~\ref{fig:uilab}和图~\ref{fig:uivisual}对应第~\ref{sec:experiments}~节的实验结果。图~\ref{fig:uihome}与图~\ref{fig:uirecognition}展示本机入口及样本 B 的重算结果。图~\ref{fig:uicorrect}与图~\ref{fig:uifeedback}记录样本 A 的感受纠正、推荐更新与复测过程。图~\ref{fig:uisummary}与图~\ref{fig:uivoice}分别展示回放和语音入口。截图均来自本机程序，样例标题沿用正文编号。
 
 \keyterm{本机复验入口}
-完整回归使用 pytest 及 Node.js 测试运行器，后者读取调节目录中以 \texttt{.test.js} 结尾的文件。在桌面项目根目录运行以下检查。\par
+完整回归采用 pytest 与 Node.js 测试运行器，后者读取调节目录中以 \texttt{.test.js} 结尾的文件。以下检查在桌面项目根目录运行。\par
 \begingroup
 \small\ttfamily\raggedright
 \noindent python -m scripts.check\_release\par
@@ -70,13 +70,13 @@
 \noindent python -m scripts.check\_research\par
 \endgroup
 
-前两项各自检查已有分数和本机推理。第三项通过内置样例和模拟输入检查连续收发，不启用真人麦克风。第四项仅运行项目内置的三组停顿检查。扩展到图~\ref{fig:endpointgrid}时，按原声顺序插入 0、0.85、1.55、1.90、3.60 秒的静音，每个条件重新初始化检测器，按 512 点逐块输入。固定 0.8 秒组调用样例分段模式。自然、耐心和手动组分别使用其对应模式。每组只取首个完整收句事件，未进入本轮的后文不再拼回。
+前两项分别核验封存分数与本机推理。第三项使用内置样例和模拟输入验证连续收发，未启用真人麦克风。第四项仅运行项目内置的三组停顿检查。扩展至图~\ref{fig:endpointgrid}时，依次在原声中插入 0、0.85、1.55、1.90、3.60 秒静音。每种条件均重新初始化检测器，按 512 点逐块输入。固定 0.8 秒组调用样例分段模式，自然、耐心和手动组分别调用对应模式。每组仅取首个完整收句事件，未进入本轮的后续语音不再拼回。
 
 \keyterm{视频与评估界面的核对}
-第五项静音播放六段原片，核对 34 个时间节点、定位与回放。第六项复核 18 个单模态屏蔽视图、120 个混淆矩阵和 96 组规则组合。两项均通过。它们核验已有记录，图~\ref{fig:videotimes}另行对每个节点重跑有、无画面两次推理。
+第五项静音播放六段原片，核对 34 个时间节点、定位与回放。第六项核验 18 个单模态屏蔽视图、120 个混淆矩阵和 96 组规则配置。两项均通过，验证范围为已有记录。图~\ref{fig:videotimes}则针对每个节点另行执行有、无画面两次推理。
 
-\keyterm{语音联测的取证范围}
-原始样例复验得到两次暂判，整句声、文均偏负向，无画面、无分歧。测试服务提供预设文本，本机合成首段 WAV 约耗时 2.12 秒。播放器处于静音测试模式，验证的是事件和音频数据。表~\ref{tab:realvoice}另取真人记录的时长与状态，未留存个人原话、录音或访问凭据。
+\keyterm{语音联测的验证范围}
+原始样例复验得到两次暂判，整句的声音与文本均偏负向，无画面且未检出分歧。测试服务提供预设文本，本机合成首段 WAV 约耗时 2.12 秒。播放器采用静音测试模式，核验范围为播放事件与音频数据。表~\ref{tab:realvoice}另取真人联测记录的时长和状态，未留存个人原话、录音或访问凭据。
 
 \flushcolsend\clearpage\raggedcolsend
 \onecolumn
