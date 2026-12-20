@@ -95,7 +95,7 @@ def confusion(s):
         m=np.reshape(values,(3,3))
         assert int(m.trace())==correct and np.array_equal(m.sum(axis=1),[1664,236,100])
         traces.append(m.diagonal())
-        a.label(['L   Light-MER','T   教师初判','C   共识融合','C2  条件复核'][i])
+        a.label(['L   Light-MER','T   教师初判','C   共识与中性复核','C2  条件复核'][i])
         a.left(1.5,22,'参考',6.7,GRAY)
         for j,label in enumerate(CATS):
             a.txt(32+33*j,22,label,6.8)
