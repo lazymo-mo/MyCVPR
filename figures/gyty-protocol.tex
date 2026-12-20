@@ -1,46 +1,47 @@
-% 输入掩码只决定当前视图，参考标签在预测结束后才用于配对计数。
+% !TEX root = ../SaliencyCN.tex
+% 两种文字来源的四个输入条件对齐。勾号只说明允许的模态。
 \resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[x=1pt,y=1pt, font=\sffamily\fontsize{8.5}{10}\selectfont,
-  every node/.style={text=ink,inner sep=0pt,align=center},
-  pathline/.style={draw=ink!85,line width=.68pt,line join=round},
-  arrow/.style={pathline,-{Stealth[length=3.6pt,width=3.6pt]}}]
-  \node[anchor=west] at (0,132) {\textbf{每段原片的四种输入}};
-  \node[anchor=west] at (129,132) {\textbf{同一输入下的五种方案}};
-  \draw[ink,line width=.92pt] (0,123)--(111,123) (129,123)--(236,123);
-  \foreach \xx/\name in {46/声音,72/画面,98/文本}
-    \node[text=rulegray] at (\xx,111) {\name};
-  \foreach \yy/\what/\omitx in {94/完整/0,77/缺文本/98,60/缺画面/72,43/缺音频/46}{
-    \node[anchor=west] at (1,\yy) {\what};
-    \foreach \xx in {46,72,98}{
-      \ifnum\xx=\omitx
-        \draw[rust,line width=1pt,line cap=round] (\xx-2.55,\yy-2.55)--(\xx+2.55,\yy+2.55)
-         (\xx-2.55,\yy+2.55)--(\xx+2.55,\yy-2.55);
-      \else
-        \draw[jade,line width=1.25pt,line cap=round,line join=round]
-          (\xx-3.1,\yy)--(\xx-0.8,\yy-2.3)--(\xx+3.55,\yy+2.55);
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.55}{10.5}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ smalltype/.style={text=rulegray,font=\sffamily\fontsize{8.1}{10}\selectfont}]
+ \node[anchor=west,font=\sffamily\bfseries\fontsize{9.1}{10.6}\selectfont] at (0,141) {同一段发言};
+ \node[anchor=east,smalltype] at (243,141) {中文两套数据的文字来源};
+ \draw[ink,line width=.76pt] (0,132)--(243,132);
+ \foreach \xx/\tag in {15/输入,45/声音,70/画面,95/文字,145/参考方案,213/本机方案}
+   \node[smalltype] at (\xx,122) {\tag};
+ \foreach \yy/\tag/\omitX/\a/\b in {105/完整/0/附带文字/自动转写,87/缺文本/95/关闭/关闭,69/缺画面/70/附带文字/自动转写,51/缺音频/45/附带文字/附带文字}{
+   \ifnum\omitX<93
+      \ifnum\omitX=45\else
+        \fill[jade!7] (0,\yy-8.3) rectangle ++(243,16.6);
       \fi
-    }
-    \draw[pathline] (109,\yy)--(117,\yy);
-  }
-  \draw[arrow] (117,43)--(117,108)--(129,108);
-  \foreach \xx/\what in {138/L,160/T,182/HT}{
-    \fill[ink!7] (\xx-9,100) rectangle ++(18,16);
-    \node at (\xx,108) {\what};
-  }
-  \fill[jade!9] (195,100) rectangle (236,116);
-  \node[text=jade] at (204,108) {\textbf{C}};
-  \node[text=jade] at (226,108) {\textbf{C2}};
-  \draw[arrow,draw=jade] (204,100)--(204,94)--(215,94)--(215,86);
-  \draw[pathline,draw=jade] (226,100)--(226,94)--(215,94);
-  \draw[jade,fill=jade!4,rounded corners=2pt] (129,67) rectangle (236,86);
-  \node[text=jade] at (182.5,76.5) {配对比较 C 与 C2};
-  \draw[arrow] (182.5,67)--(182.5,56);
-  \node at (182.5,49) {分别核对参考标签};
-  \draw[pathline] (182.5,41)--(182.5,29)--(37,29) (182.5,29)--(199,29);
-  \foreach \xx/\what/\col in {37/由错转对\enspace $+1$/jade,118/正误相同\enspace $0$/ink,199/由对转错\enspace $-1$/rust}{
-    \draw[arrow] (\xx,29)--(\xx,18);
-    \fill[\col!8] (\xx-37,0) rectangle ++(74,18);
-    \node[text=\col] at (\xx,9) {\what};
-  }
+   \fi
+   \node at (15,\yy) {\tag};
+   \foreach \xx in {45,70,95}{
+      \ifnum\xx=\omitX
+        \draw[rust,line width=.96pt,line cap=round] (\xx-2.45,\yy-2.45)--(\xx+2.45,\yy+2.45)
+           (\xx-2.45,\yy+2.45)--(\xx+2.45,\yy-2.45);
+      \else
+        \draw[jade,line width=1.16pt,line cap=round,line join=round]
+          (\xx-3.1,\yy)--(\xx-.8,\yy-2.28)--(\xx+3.5,\yy+2.44);
+      \fi
+   }
+   \node at (145,\yy) {\a};
+   \ifnum\omitX=0
+     \node[text=jade] at (213,\yy) {\textbf{\b}};
+   \else
+     \ifnum\omitX=70
+       \node[text=jade] at (213,\yy) {\textbf{\b}};
+     \else
+       \node at (213,\yy) {\b};
+     \fi
+   \fi
+ }
+ \draw[ink!32] (110,132)--(110,42);
+ \draw[ink!64] (0,42)--(243,42);
+ \draw[ink!32] (121.5,35)--(121.5,0);
+ \node at (58,27) {\textbf{固定转写，比方法}};
+ \node[text=jade] at (185,27) {\textbf{固定方法，比转写}};
+ \node at (58,9) {LT 或 C2 减去 L};
+ \node at (185,9) {本机得分减去参考得分};
 \end{tikzpicture}%
 }

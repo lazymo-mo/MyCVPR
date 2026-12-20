@@ -1,0 +1,92 @@
+% !TEX root = ../SaliencyCN.tex
+% 截图均取自项目本机回放。第一张为已有样例，第二张为离线模拟服务下的合成语音。
+\raggedcolsend\clearpage
+\apphead{%
+ \section{调节状态、测试用例与桌面界面}\label{app:ui}
+ \noindent 用例从准备、执行、复测和结果四个阶段选取。测试在开始前固定活动和自述，随后每次只改变一个操作，观察活动记录、界面提示和下一次请求。用例编号只表示检查位置，不表示用户人数。\par\smallskip
+ \centering\small
+ \appcaption{table}{调节状态的边界用例。$Q$ 为准备，$E_0$ 为运行，$E_1$ 为暂停，$A$ 为复测，$R$ 为结果。各行给出应核对的实际字段。}{tab:appstates}
+ \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
+ \begin{tabularx}{\textwidth}{@{}l l P{13em}Y@{}}
+ \toprule
+ 编号 & 状态变化 & 输入操作 & 通过条件\\
+ \midrule
+ 01 & $Q\to Q$ & 否认偏负向，再自述紧张 & 原始摘要不改写，准备页按紧张重选感官引导\\
+ 02 & $Q\to E_0$ & 手选任务拆解，前测为 0 & 感受保持紧张，活动为任务拆解，保留零分\\
+ 03 & $E_0\to E_0$ & 第一步完成后要求再小一点 & 首步仍完成，当前索引不回退，版本加一\\
+ 04 & $E_0\to E_0$ & 重复已处理指令或提交旧版本 & 本次修订无效，步骤、进度和版本均不变\\
+ 05 & $E_0\to E_1\to E_0$ & 暂停后恢复 & 暂停时长不计入执行时间，当前步骤保持不变\\
+ 06 & $E_0\to A$ & 末步提前结束 & 不给尚未确认的步骤补写完成记录\\
+ 07 & $A\to R$ & 6 分变为 4 分，反馈更不舒服 & 记录差值 $-2$，仍优先提示暂停\\
+ 08 & $A\to R$ & 6 分变为 7 分，反馈有帮助 & 记录差值 $+1$，仍优先提示暂停\\
+ 09 & $A\to R$ & 前测未填或直接跳过复测 & 不计算变化，不显示改善或持平\\
+ 10 & $R\to Q$ & 自动偏好下选择再试一次 & 保留自述，清空评分，等待新一轮确认\\
+ \bottomrule
+ \end{tabularx}
+}
+
+\keyterm{自动化测试如何计数}
+表~\ref{tab:appsuites}按测试文件分组。参数化用例按测试框架实际报告的条数计。表~\ref{tab:regreview}的 540 种评分输入和图~\ref{fig:ordercheck}的 54 个检查点单独统计，未重复加入自动化用例数。
+
+\begin{table}[!htb]
+ \centering\small
+ \caption{针对性测试分组与实际通过数。两套工具均另行运行完整回归。}
+ \label{tab:appsuites}
+ \setlength{\tabcolsep}{2pt}\renewcommand{\arraystretch}{1.08}
+ \begin{tabularx}{\columnwidth}{@{}lYr@{}}
+ \toprule
+ 工具 & 用例组 & 通过数\\
+ \midrule
+ Python & C2 集成与摘要 & 8\\
+ & 实时观察界面 & 8\\
+ & 发言选择及识别返回 & 6\\
+ & 语音输入与收句 & 14\\
+ \cmidrule(l){2-3}
+ & 小计 / 完整回归 & 36 / 294\\
+ \midrule
+ JavaScript & C2 接入调节 & 6\\
+ & 感受纠正与偏好 & 9\\
+ & 练习核心逻辑 & 12\\
+ & 上游摘要与阶段校验 & 5\\
+ & 语音输入与分享 & 6\\
+ \cmidrule(l){2-3}
+ & 小计 / 完整回归 & 38 / 84\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+\keyterm{界面上的核对位置}
+图~\ref{fig:uilab}和图~\ref{fig:uivisual}对照第~\ref{sec:experiments}~节的结果。图~\ref{fig:uihome}与图~\ref{fig:uirecognition}展示本机入口和 B 的重算结果。图~\ref{fig:uicorrect}与图~\ref{fig:uifeedback}跟踪 A 的纠正、推荐更新与复测。图~\ref{fig:uisummary}与图~\ref{fig:uivoice}另列回放和语音两种入口。截图来自本机程序，样例标题统一使用正文编号。
+
+\keyterm{本机复验入口}
+完整回归使用 pytest 及 Node.js 测试运行器，后者读取调节目录中以 \texttt{.test.js} 结尾的文件。在桌面项目根目录运行以下检查。\par
+\begingroup
+\small\ttfamily\raggedright
+\noindent python -m scripts.check\_release\par
+\noindent python -m scripts.check\_chat --inference\par
+\noindent python -m scripts.check\_mic\par
+\noindent python -m scripts.check\_mic --pauses-only\par
+\noindent python -m scripts.check\_presentation\par
+\noindent python -m scripts.check\_research\par
+\endgroup
+
+前两项各自检查已有分数和本机推理。第三项通过内置样例和模拟输入检查连续收发，不启用真人麦克风。第四项仅运行项目内置的三组停顿检查。扩展到图~\ref{fig:endpointgrid}时，按原声顺序插入 0、0.85、1.55、1.90、3.60 秒的静音，每个条件重新初始化检测器，按 512 点逐块输入。固定 0.8 秒组调用样例分段模式。自然、耐心和手动组分别使用其对应模式。每组只取首个完整收句事件，未进入本轮的后文不再拼回。
+
+\keyterm{视频与评估界面的核对}
+第五项静音播放六段原片，核对 34 个时间节点、定位与回放。第六项复核 18 个单模态屏蔽视图、120 个混淆矩阵和 96 组规则组合。两项均通过。它们核验已有记录，图~\ref{fig:videotimes}另行对每个节点重跑有、无画面两次推理。
+
+\keyterm{语音联测的取证范围}
+原始样例复验得到两次暂判，整句声、文均偏负向，无画面、无分歧。测试服务提供预设文本，本机合成首段 WAV 约耗时 2.12 秒。播放器处于静音测试模式，验证的是事件和音频数据。表~\ref{tab:realvoice}另取真人记录的时长与状态，未留存个人原话、录音或访问凭据。
+
+\flushcolsend\clearpage\raggedcolsend
+\onecolumn
+\input{sections/appendix-ui}
+\begingroup
+ \centering
+ \includegraphics[width=.92\textwidth]{figures/gyty-session-ui.png}\par
+ \appcaption{figure}{所选发言进入调节页后的本机回放。右上角为 7.3 秒语段，声音中性、画面偏正向、文字偏负向。用户可确认或不采用融合判断，前测仍未填写。界面使用本地引导。}{fig:uisummary}
+ \par\vspace{12pt}
+ \includegraphics[width=.92\textwidth]{figures/gyty-voice-ui.png}\par
+ \appcaption{figure}{合成答辩发言的整句核对页。左下角可修改转写并控制本句分享，右上角只显示声音和文字。本次为模拟服务联测，画面中的连接状态不代表真实在线请求。}{fig:uivoice}
+\par
+\endgroup

@@ -1,0 +1,28 @@
+% 源图按原片的呈现时间戳选取。方图直接导出自本机 _prepare_visual 的 RGB 输入。
+% B 的容器标为 183 帧，实际解码 181 帧。按适配器复核后的实际帧数取样。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,
+  every node/.style={inner sep=0pt,outer sep=0pt,text=ink,align=center,
+    font=\sffamily\fontsize{9.4}{11}\selectfont},
+  stamp/.style={font=\sffamily\fontsize{8.8}{10}\selectfont,text=rulegray}]
+ \node at (101,323) {\textbf{原片与取帧时刻}};
+ \node at (354,323) {\textbf{L、H 共用的人脸输入}\quad 按时间从左到右};
+ \draw[ink!55,line width=.7pt] (0,313)--(510,313);
+ \foreach \y/\letter/\shot/\seconds/\topic in
+   {267/B/b4/3.68/双人对话,163/D/d3/2.08/立式话筒前发言,59/C/c3/3.16/手持话筒发言}{
+   \node at (101,\y) {\includegraphics[height=78pt]{figures/video/\shot.jpg}};
+   \node at (101,\y-47) {\textbf{\letter}\quad \topic\quad \seconds\,s};
+   \draw[ink!20] (0,\y-57)--(510,\y-57);
+ }
+ \foreach \y/\slot/\file/\seconds in {
+    267/0/b0/0.00,267/1/b2/1.88,267/2/b4/3.68,267/3/b7/6.40,
+    163/0/d0/0.00,163/1/d2/1.40,163/2/d3/2.08,163/3/d7/4.88,
+    59/0/c0/0.00,59/1/c2/2.12,59/2/c3/3.16,59/3/c7/7.44}{
+    \pgfmathsetmacro{\vx}{241+76.5*\slot}
+    \node at (\vx,\y) {\includegraphics[width=71pt]{figures/video/\file-face.png}};
+    \node[stamp] at (\vx,\y-47) {\seconds\,s};
+ }
+ \foreach \yy in {267,163,59}{
+  \draw[jade,line width=1.3pt] (357.3,\yy-36.7) rectangle (430.7,\yy+36.7);
+ }
+\end{tikzpicture}}

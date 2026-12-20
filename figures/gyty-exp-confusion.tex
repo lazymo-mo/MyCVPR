@@ -1,0 +1,43 @@
+% 列是预测，行是真值。深浅在同一行内按召回比例确定，格中保留原始次数。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,
+ font=\sffamily\fontsize{9.3}{11}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ minor/.style={font=\sffamily\fontsize{8.4}{10}\selectfont,text=rulegray}]
+ \foreach \xx/\name/\hits/\a/\b/\c/\d/\e/\f/\g/\hval/\ival in {
+  0/L\quad Light-MER/891/666/739/259/38/171/27/12/34/54,
+  130/T\quad 教师初判/1446/1368/81/215/175/19/42/38/3/59,
+  260/C\quad 共识融合/1415/1315/77/272/164/29/43/26/3/71,
+  390/C2\quad 条件复核/1446/1353/77/234/168/29/39/33/3/64}{
+  \begin{scope}[shift={(\xx,0)}]
+    \node[anchor=west,font=\sffamily\bfseries\fontsize{9.4}{11.5}\selectfont] at (0,111) {\name};
+    \node[minor,anchor=east] at (120,111) {命中 \hits};
+    \draw[ink!48,line width=.55pt] (0,101)--(120,101);
+    \node[minor] at (9,91) {真值};
+    \foreach \xc/\tag in {37/负向,70/中性,103/正向}
+      \node at (\xc,91) {\tag};
+    \foreach \yc/\tag in {69/负,43/中,17/正}
+      \node at (9,\yc) {\tag};
+    \foreach \xc/\yc/\no/\tot/\col in {
+       37/69/\a/1664/jade,70/69/\b/1664/rust,103/69/\c/1664/rust,
+       37/43/\d/236/rust,70/43/\e/236/jade,103/43/\f/236/rust,
+       37/17/\g/100/rust,70/17/\hval/100/rust,103/17/\ival/100/jade}{
+       \pgfmathtruncatemacro{\saturation}{6+92*(\no/\tot)}
+       \fill[\col!\saturation,rounded corners=1.6pt] (\xc-15.5,\yc-12) rectangle ++(31,24);
+       \ifnum\saturation>54
+          \node[text=white,font=\sffamily\bfseries\fontsize{10.4}{12}\selectfont] at (\xc,\yc) {\no};
+       \else
+          \node[text=\col!80!black,font=\sffamily\fontsize{10.4}{12}\selectfont] at (\xc,\yc) {\no};
+       \fi
+    }
+  \end{scope}
+ }
+ \draw[ink!28,line width=.45pt] (0,-3)--(510,-3);
+ \node[anchor=west,font=\sffamily\bfseries\fontsize{9.3}{11}\selectfont] at (0,-16) {C2 相对 Light-MER};
+ \node[text=jade] at (138,-16) {负向 $+687$};
+ \node[text=rust] at (206,-16) {中性 $-142$};
+ \node[text=jade] at (272,-16) {正向 $+10$};
+ \draw[ink!28] (315,-22)--(315,-10);
+ \node at (413,-16) {净增 $687-142+10=555$ 次命中};
+\end{tikzpicture}%
+}

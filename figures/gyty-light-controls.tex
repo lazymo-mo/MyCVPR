@@ -1,0 +1,30 @@
+% 三次配对均固定左侧读出。LT、HT 和 LHT 是平行的实验对照。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.8}{10.4}\selectfont,
+ every node/.style={text=ink,inner sep=0pt,align=center},
+ smalltype/.style={font=\sffamily\fontsize{8.2}{10}\selectfont},
+ flow/.style={draw=ink!80,line width=.7pt,-{Stealth[length=3.7pt,width=3.7pt]}},
+ addteacher/.style={draw=jade,line width=.8pt,-{Stealth[length=3.7pt,width=3.7pt]}}]
+ \node[anchor=west,font=\sffamily\bfseries\fontsize{9.3}{11}\selectfont] at (0,136) {冻结 Light-MER};
+ \node[anchor=east,text=jade] at (236,136) {\textbf{接入同一个教师 T}};
+ \draw[ink!35] (0,126)--(236,126);
+ \node at (45,115) {轻量侧输出};
+ \node[smalltype] at (143,115) {融合};
+ \node at (206,115) {新增对照};
+ \foreach \yy/\m/\base/\tag in {93/L/原模型读出/LT,60/H/线性分类头/HT,27/LH/两种读出等权/LHT}{
+    \fill[ink!6,rounded corners=2pt] (0,\yy-11) rectangle ++(93,22);
+    \node[font=\sffamily\bfseries\fontsize{9.1}{11}\selectfont] at (13,\yy) {\m};
+    \node[smalltype] at (56,\yy) {\base};
+    \draw[flow] (93,\yy)--(129,\yy);
+    \draw[draw=jade!90,fill=jade!5,rounded corners=2pt] (130,\yy-9) rectangle ++(26,18);
+    \node[text=jade,smalltype] at (143,\yy) {等权};
+    \draw[addteacher] (156,\yy)--(179,\yy);
+    \draw[draw=jade,fill=jade!9,rounded corners=2pt] (180,\yy-11) rectangle ++(55,22);
+    \node[text=jade,font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont] at (207.5,\yy) {\tag};
+    \draw[addteacher] (108,\yy-15)--(143,\yy-15)--(143,\yy-9);
+    \fill[jade] (108,\yy-15) circle[radius=6.5pt];
+    \node[smalltype,text=white] at (108,\yy-15) {\textbf{T}};
+ }
+ \node[anchor=west,smalltype,text=rulegray] at (0,-3) {每行使用相同的原片、输入条件和参考标签};
+\end{tikzpicture}%
+}

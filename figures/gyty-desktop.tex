@@ -1,0 +1,61 @@
+% 运行边界图。每个箭头代表进程间或模块间的一次传递。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{9.1}{11}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ minor/.style={font=\sffamily\fontsize{8.4}{10}\selectfont,text=rulegray},
+ head/.style={font=\sffamily\bfseries\fontsize{9.3}{11}\selectfont},
+ wire/.style={-Latex,line width=.82pt,draw=ink!84},
+ online/.style={-Latex,draw=rust,line width=.88pt,dashed}]
+ \fill[ink!3] (0,57) rectangle (502,215);
+ \fill[jade!6] (0,0) rectangle (376,54);
+ \fill[rust!7] (380,0) rectangle (502,54);
+ \node[head,anchor=west] at (9,204) {Windows 本机\quad 采集、推理与界面};
+ \node[minor,anchor=east] at (494,204) {演示回放直接读取既有结果，绕过推理进程};
+ \foreach \y/\a/\b in {176/导入文件/所选整段与文字,135/实时观察/发言区间与可用帧,94/语音陪伴/单轮声音与转写}{
+  \fill[ink!9] (8,\y-16) rectangle (101,\y+16);
+  \node[head] at (54.5,\y+6) {\a};
+  \node[minor] at (54.5,\y-6) {\b};
+  \draw[wire] (102,\y)--(118,\y);
+ }
+ \draw[ink!34,fill=white] (119,78) rectangle (250,192);
+ \node[head] at (184.5,178) {Python 后台与推理进程};
+ \node[minor] at (184.5,162) {PyAV 封装与时间戳对齐};
+ \draw[wire] (184.5,154)--(184.5,144);
+ \node at (184.5,135) {转写、特征与模态标记};
+ \draw[wire] (184.5,126)--(184.5,116);
+ \node at (184.5,106) {轻量侧 L、H 与教师 T};
+ \node[text=jade] at (184.5,90) {共识及 C2 条件复核};
+ \draw[wire] (250,135)--(269,135);
+ \draw[ink!35,fill=white] (270,78) rectangle (362,192);
+ \node[head] at (316,177) {PySide6 窗口};
+ \node[minor] at (316,160) {按来源显示};
+ \node at (316,135) {选择区间与发言};
+ \draw[wire] (316,125)--(316,113);
+ \node[text=jade] at (316,103) {校验识别摘要};
+ \node[minor] at (316,89) {保留原始判断};
+ \draw[wire] (363,135)--(402,135);
+ \node[minor] at (382.5,159) {Qt};
+ \node[minor] at (382.5,148) {通道};
+ \draw[jade!60,fill=white] (403,78) rectangle (494,192);
+ \node[head,text=jade] at (448.5,177) {调节页面};
+ \node[minor] at (448.5,162) {Qt WebEngine};
+ \node at (448.5,138) {确认或纠正};
+ \node at (448.5,120) {练习与复测};
+ \node at (448.5,102) {本地引导};
+ \node at (448.5,88) {对话授权};
+ \draw[wire] (448.5,78)--(448.5,66)--(314,66)--(314,45);
+ \node[minor,anchor=east] at (300,66) {用户主动发送的消息与获准附加的字段};
+ \node[head,text=jade] at (67,36) {本机语音合成};
+ \node[minor] at (67,19) {Qwen3-TTS 或系统音色};
+ \node[head,text=jade] at (247,36) {Node.js 本机网关};
+ \node[minor] at (247,19) {按次授权，校验返回内容};
+ \draw[wire] (183,26)--(128,26);
+ \node[minor] at (155,36) {所选回复};
+ \draw[online] (320,36)--(394,36);
+ \draw[online] (394,17)--(320,17);
+ \node[text=rust,font=\sffamily\scriptsize] at (357,44) {请求};
+ \node[text=rust,font=\sffamily\scriptsize] at (357,8) {回复};
+ \node[head,text=rust] at (447,35) {外部服务};
+ \node[text=rust] at (447,18) {DeepSeek 对话};
+\end{tikzpicture}%
+}

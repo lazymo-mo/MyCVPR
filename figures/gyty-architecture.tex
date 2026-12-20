@@ -13,8 +13,8 @@
  \node[entry] (file) at (41,135) {音视频导入};
  \node[entry] (live) at (41,116) {实时观察};
  \node[entry] (voice) at (41,97) {语音陪伴};
- \node[process] (feature) at (145,116) {\textbf{多模态特征提取}\\[2pt]按可用模态处理};
- \node[process] (c2) at (249,116) {\textbf{C2 情绪识别}\\[2pt]输出方向或暂缓};
+ \node[process] (feature) at (145,116) {\textbf{多模态特征提取}\\[2pt]Light-MER 与教师};
+ \node[process] (c2) at (249,116) {\textbf{C2 情绪识别}\\[2pt]共识与条件复核};
  \node[process] (s) at (353,116) {\textbf{情绪量化}\\[2pt]支持分数与分歧};
  \node[process] (display) at (457,116) {\textbf{识别结果展示}\\[2pt]查看并选择语段};
  \draw[ink,line width=.72pt] (file.east)--(93,135)--(93,97)--(voice.east);

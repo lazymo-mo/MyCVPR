@@ -1,0 +1,96 @@
+% !TEX root = ../SaliencyCN.tex
+% 表内按六套分数中的每个可判定位置计一次，不引入测试标签作为模型输入。
+\flushcolsend
+\clearpage
+\raggedcolsend
+\appendix
+\renewcommand{\thesection}{附录\Alph{section}}
+\makeatletter
+\newcommand{\appcaption}[3]{\begingroup\def\@captype{#1}\caption{#2}\label{#3}\endgroup}
+\makeatother
+\linespread{1.09}\selectfont
+\newcommand{\apphead}[1]{%
+ \flushcolsend\clearpage\raggedcolsend
+ \twocolumn[{\begin{minipage}{\textwidth}\linespread{1.035}\selectfont
+ #1\end{minipage}\vspace{6pt}}]}
+
+\apphead{%
+ \section{C2 决策路径与参数复核}\label{app:decision}
+ \noindent 将算法~\ref{alg:origC}的原始候选与算法~\ref{alg:c2}的最终返回编号配对。表~\ref{tab:pathaudit}的列和对应表~\ref{tab:returns}，行和对应表~\ref{tab:nine}的九种组合。中性复核先于缺音频保护，负转正复核最后执行。仅在\nref{eq:noaudio}成立时检查缺音频稳定性。\par\smallskip
+ \centering\small
+ \appcaption{table}{初判、共识候选与返回原因的交叉计数。R0 无有效初判，实际为 0 次。表中横线为该路径不可能返回的编号。}{tab:pathaudit}
+ \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.10}
+ \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cclrrrrrrrrr@{}}
+ \toprule
+ 初判 & 候选 & 可能的检查 & R0 & R1 & R2 & R3 & R4 & R5 & R6 & R7 & 合计\\
+ \midrule
+ 负 & 负 & 保留 & -- & $11\,010$ & -- & -- & -- & -- & -- & -- & $11\,010$\\
+ 负 & 中 & 中性、缺音频 & -- & -- & $432$ & $19$ & -- & -- & -- & $1\,074$ & $1\,525$\\
+ 负 & 正 & 缺音频、负转正 & -- & -- & -- & -- & $9$ & $450$ & $220$ & -- & $679$\\
+ 中 & 负 & 缺音频 & -- & -- & -- & $12$ & -- & -- & -- & $245$ & $257$\\
+ 中 & 中 & 保留 & -- & $4\,941$ & -- & -- & -- & -- & -- & -- & $4\,941$\\
+ 中 & 正 & 缺音频 & -- & -- & -- & $13$ & -- & -- & -- & $596$ & $609$\\
+ 正 & 负 & 缺音频 & -- & -- & -- & $9$ & -- & -- & -- & $327$ & $336$\\
+ 正 & 中 & 中性、缺音频 & -- & -- & $327$ & $31$ & -- & -- & -- & $1\,010$ & $1\,368$\\
+ 正 & 正 & 保留 & -- & $10\,251$ & -- & -- & -- & -- & -- & -- & $10\,251$\\
+ \midrule
+ \multicolumn{3}{@{}l}{实际判定位置合计} & 0 & $26\,202$ & 759 & 84 & 9 & 450 & 220 & $3\,252$ & $30\,976$\\
+ \bottomrule
+ \end{tabular*}
+}
+
+\keyterm{可直接核验的三个小计}
+对角线上 $11\,010+4\,941+10\,251=26\,202$ 次都保留教师。其余 $4\,774$ 次提出新候选，极性转中性的 $2\,893$ 次中有 $432+327=759$ 次被原 C 撤销。C2 另拦下 $84+9+450=543$ 次，最终改判 $220+3\,252=3\,472$ 次。
+
+\keyterm{冻结参数}
+原 C 和 C2 共用冲突复核模型。教师项和修正项分别有 45、42 个系数，含偏置。训练细节见第~\ref{sec:c2fit}~节。三类重加权系数依次约为 1.4040、0.3303 和 1.2658。中性改判的宏平均收益权重为 0.5，保护阈值为 0.721356062947838。类别参照统计量按表~\ref{tab:refstats}索引，计算时使用未舍入值。输出顺序为 $(t,0,-t)$。教师判正时，第三项对应负向。若用固定的负、中、正顺序读取该结果，会颠倒教师正向时的两种风险。
+
+\keyterm{边界处理}
+缺失分数不能补为均匀分布。单分支并列按负、中、正的顺序取首项。HT 的最高分并列时，若 H 首选也在其中，则保留 H 的首选。缺音频检验要求严格领先，所以任一端点并列都会退回 T。中性保护条件取严格的 $\pi_t>\theta$，负转正则要求两项收益同时严格为正。
+
+\keyterm{校验依据}
+复算读取随项目保存的冻结参数和三分支分数。参数文件的 SHA-256 前十二位为 \texttt{658cb5f0b03c}，分数文件解压后为 \texttt{e4a053fb8543}。二者用作版本标识，程序核验完整摘要。超长原片在算法入口前排除，不计作 R0。
+
+\begin{algorithm}[!htb]
+ \caption{从封存分数复算 C、C2 与返回原因}\label{alg:replayall}
+ \small\linespread{1.05}\selectfont
+ \begin{algorithmic}[1]
+ \Require $d,S_L,S_T$，三路分数，冻结参数
+ \Ensure 原 C、C2、返回编号与显示分数
+ \State 归一化各有效分支，按约定顺序取首选
+ \If{T 无证据}
+   \State \Return $(\bot,\bot,\mathrm{R0},\bot)$
+ \EndIf
+ \State $t\gets\ell_T,\ c\gets t$
+ \If{L、H 均有效且 $\ell_L=\ell_H$}
+   \State $\mathbf p^{HT}\gets(\mathbf p^H+\mathbf p^T)/2$
+   \If{$p^{HT}_{\ell_H}=\max_k p^{HT}_k$}
+      \State $c\gets\ell_H$
+   \EndIf
+ \EndIf
+ \If{$c=t$}
+    \State \Return $(t,t,\mathrm{R1},\mathbf p^T)$
+ \EndIf
+ \If{$c=0$}
+    \State 调用算法~\ref{alg:gain}得到 $g_A,g_F,\pi_t$
+    \If{$g_A+g_F\le0$ 且 $\pi_t>\theta$}
+       \State \Return $(t,t,\mathrm{R2},\mathbf p^T)$
+    \EndIf
+ \EndIf
+ \State $y_C\gets c$，$P\gets(t=-1\land c=+1)$
+ \If{按\nref{eq:noaudio}缺音频且 $\Gamma(c)\le 0$}
+    \State $r\gets\mathrm{R4}$ 若 $P$ 成立，否则取 $\mathrm{R3}$
+    \State \Return $(y_C,t,r,\mathbf p^T)$
+ \EndIf
+ \If{$P$}
+    \State 调用算法~\ref{alg:gain}得到 $g_A,g_F,\pi_t$
+    \If{$\min(g_A,g_F)\le0$}
+       \State \Return $(y_C,t,\mathrm{R5},\mathbf p^T)$
+    \EndIf
+    \State \Return $(y_C,c,\mathrm{R6},\mathbf p^{HT})$
+ \EndIf
+ \State \Return $(y_C,c,\mathrm{R7},\mathbf p^{HT})$
+ \end{algorithmic}
+\end{algorithm}
+
+按算法~\ref{alg:replayall}复算后，再对照参考类别。679 次负转正中有 220 次被接受，其中参考负、中、正分别为 50、34、136 次。该数包含历史数据与复测。

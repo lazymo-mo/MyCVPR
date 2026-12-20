@@ -1,0 +1,37 @@
+% 对照附录的 24 组同片结果，段宽按该行组数归一化。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center}]
+ \foreach \x/\col/\lab in {0/jade/提高,69/rulegray!18/持平,138/rust/降低}{
+  \fill[\col] (\x,236) rectangle ++(13,8);
+  \node[anchor=west] at (\x+18,240) {\lab};
+ }
+ \node[anchor=east,text=rulegray] at (238,240) {组数};
+ \node[anchor=west,font=\sffamily\bfseries\small] at (0,221) {历史五套\quad 20 组};
+ \node[anchor=west,font=\sffamily\bfseries\small] at (0,117) {EmotionTalk 复测\quad 4 组};
+ \node[anchor=west] at (0,202) {对 L\quad 准确率};
+ \fill[jade] (72.00,193.75) rectangle (220.80,210.25); \node[text=white] at (146.40,202) {18};
+ \fill[rust] (221.40,193.75) rectangle (237.40,210.25); \node[text=white] at (229.40,202) {2};
+ \node[anchor=west] at (0,181) {对 L\quad 宏 F1};
+ \fill[jade] (72.00,172.75) rectangle (204.20,189.25); \node[text=white] at (138.10,181) {16};
+ \fill[rust] (204.80,172.75) rectangle (237.40,189.25); \node[text=white] at (221.10,181) {4};
+ \node[anchor=west] at (0,160) {对 C\quad 准确率};
+ \fill[jade] (72.00,151.75) rectangle (104.60,168.25); \node[text=white] at (88.30,160) {4};
+ \fill[rulegray!18] (105.20,151.75) rectangle (137.80,168.25); \node[text=ink] at (121.50,160) {4};
+ \fill[rust] (138.40,151.75) rectangle (237.40,168.25); \node[text=white] at (187.90,160) {12};
+ \node[anchor=west] at (0,139) {对 C\quad 宏 F1};
+ \fill[jade] (72.00,130.75) rectangle (104.60,147.25); \node[text=white] at (88.30,139) {4};
+ \fill[rust] (105.20,130.75) rectangle (237.40,147.25); \node[text=white] at (171.30,139) {16};
+ \node[anchor=west] at (0,98) {对 L\quad 准确率};
+ \fill[jade] (72.00,89.75) rectangle (237.40,106.25); \node[text=white] at (154.70,98) {4};
+ \node[anchor=west] at (0,77) {对 L\quad 宏 F1};
+ \fill[jade] (72.00,68.75) rectangle (237.40,85.25); \node[text=white] at (154.70,77) {4};
+ \node[anchor=west] at (0,56) {对 C\quad 准确率};
+ \fill[jade] (72.00,47.75) rectangle (195.90,64.25); \node[text=white] at (133.95,56) {3};
+ \fill[rulegray!18] (196.50,47.75) rectangle (237.40,64.25); \node[text=ink] at (216.95,56) {1};
+ \node[anchor=west] at (0,35) {对 C\quad 宏 F1};
+ \fill[jade] (72.00,26.75) rectangle (154.40,43.25); \node[text=white] at (113.20,35) {2};
+ \fill[rust] (155.00,26.75) rectangle (237.40,43.25); \node[text=white] at (196.20,35) {2};
+ \node[anchor=west,text=rulegray] at (0,11) {以每行全部条件为分母，格内为条件数。};
+\end{tikzpicture}%
+}
