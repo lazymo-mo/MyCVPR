@@ -1,0 +1,26 @@
+name: Build PDF
+
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Compile with XeLaTeX (latexmk)
+        uses: xu-cheng/latex-action@v3
+        with:
+          root_file: SaliencyCN.tex
+          latexmk_use_xelatex: true
+          args: -interaction=nonstopmode -file-line-error
+
+      - name: Upload PDF
+        uses: actions/upload-artifact@v4
+        with:
+          name: 观颜听语-PDF
+          path: SaliencyCN.pdf
+          if-no-files-found: error
