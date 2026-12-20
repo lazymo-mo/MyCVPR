@@ -43,5 +43,15 @@
  \draw[metainput] (242,83)--(242,76);
  \node[note,fill=white,inner xsep=4pt] at (220,3) {选择对应参数与输入列};
  \node[note,fill=white,inner xsep=4pt] at (398,3) {查表取得 $\rho_b$};
+ \draw[rulegray!55,line width=.55pt] (0,-8)--(509,-8);
+ \node[note,anchor=west] (reuse) at (0,-22) {\textbf{界面核对}\enspace 复用上方特征};
+ \node[box,minimum width=248pt,minimum height=17pt] (probes) at (250,-22) {};
+ \foreach \xm/\tag in {167/文字 $b=1$,250/声音 $b=2$,333/画面 $b=4$}{
+   \node at (\xm,-22) {\tag};
+ }
+ \draw[ink!43,line width=.5pt] (208.5,-28)--(208.5,-16) (291.5,-28)--(291.5,-16);
+ \draw[metainput] ([xshift=5pt]reuse.east)--(probes.west);
+ \draw[arr] (probes.east)--(395,-22);
+ \node[anchor=west,text=jade] at (401,-22) {逐路显示，不参与共识};
 \end{tikzpicture}%
 }

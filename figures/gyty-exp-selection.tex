@@ -1,24 +1,24 @@
-% 相同的 T 作为基准，堆叠条共用次数轴。C 和 C2 只保留 HT 的部分改判。
+% 四条规则均与同一位置的 T 比较。后一行保留前一行的部分改判，B 由封存分数补算。
 \resizebox{\columnwidth}{!}{%
 \begin{tikzpicture}[x=1pt,y=1pt,
  font=\sffamily\fontsize{8.8}{10}\selectfont,
  every node/.style={inner sep=0pt,text=ink,align=center}]
- \foreach \x/\col/\tag in {1/jade/纠正初判,80/rust/改错初判,160/rulegray/改后仍错}{
-  \fill[\col] (\x,109) rectangle ++(6.2,6.2);
-  \node[anchor=west] at (\x+10,112) {\tag};
+ \foreach \x/\col/\tag in {1/jade/纠正初判,81/rust/改错初判,162/rulegray/改后仍错}{
+  \fill[\col] (\x,131) rectangle ++(6.2,6.2);
+  \node[anchor=west] at (\x+10,134) {\tag};
  }
- \foreach \x/\no in {25/0,83/100,141/200,199/300}{
-  \draw[ink!14] (\x,7)--(\x,86);
-  \node[text=rulegray] at (\x,94) {\no};
+ \foreach \x/\no in {25/0,80/100,135/200,190/300}{
+  \draw[ink!14] (\x,6)--(\x,111);
+  \node[text=rulegray] at (\x,118) {\no};
  }
- \node at (225,94) {净增};
- \foreach \y/\m/\a/\b/\c/\s/\n in {74/HT/76/143/58/277/-67,45/C/40/71/22/133/-31,16/C2/33/33/18/84/0}{
+ \node at (223,118) {净增};
+ \foreach \y/\m/\a/\b/\c/\s/\n in {100/HT/76/143/58/277/-67,72/B/40/78/23/141/-38,44/C/40/71/22/133/-31,16/C2/33/33/18/84/0}{
   \node[anchor=west,font=\sffamily\bfseries\fontsize{9.2}{11}\selectfont] at (1,\y) {\m};
-  \fill[jade] (25,\y-6) rectangle ++({.58*\a},12);
-  \fill[rust] ({25+.58*\a},\y-6) rectangle ++({.58*\b},12);
-  \fill[rulegray] ({25+.58*(\a+\b)},\y-6) rectangle ++({.58*\c},12);
-  \node[anchor=west] at ({29+.58*\s},\y) {\s};
-  \node at (225,\y) {$\n$};
+  \fill[jade] (25,\y-5.8) rectangle ++({.55*\a},11.6);
+  \fill[rust] ({25+.55*\a},\y-5.8) rectangle ++({.55*\b},11.6);
+  \fill[rulegray] ({25+.55*(\a+\b)},\y-5.8) rectangle ++({.55*\c},11.6);
+  \node[anchor=west] at ({29+.55*\s},\y) {\s};
+  \node at (223,\y) {$\n$};
   \node[anchor=west,text=rulegray,font=\sffamily\fontsize{8.1}{9}\selectfont] at (25,\y-13) {纠正 \a\quad 改错 \b\quad 仍错 \c};
  }
 \end{tikzpicture}%

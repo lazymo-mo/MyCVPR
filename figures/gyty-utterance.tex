@@ -18,11 +18,11 @@
   \draw[rust,line width=.8pt,dash pattern=on 2pt off 1.5pt] (124,88) -- (124,31);
   \fill[rust!10] (0,24) rectangle (124,43);
   \draw[rulegray!50,thin,dashed] (136,24) rectangle (235.6,43);
-  \node[text=rust] at (62,33.5) {等待 1.6 秒后收句};
+  \node[text=rust] at (62,33.5) {自然停顿，阈值 1.6 秒};
   \node[text=rulegray] at (186,33.5) {本轮未收录};
   \draw[rust,line width=1.4pt] (124,24) -- (124,43);
   \fill[jade!10] (0,0) rectangle (236,19);
   \draw[jade,line width=1.4pt] (0,0)--(0,19);
-  \node[text=jade] at (118,9.5) {等待上限 2.8 秒，两部分合为同一语段};
+  \node[text=jade] at (118,9.5) {耐心等待，阈值 2.8 秒，两部分合为同一语段};
 \end{tikzpicture}%
 }

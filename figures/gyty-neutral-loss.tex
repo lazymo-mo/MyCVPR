@@ -1,0 +1,34 @@
+% !TEX root = ../SaliencyCN.tex
+% 复测真中性，共 59 段，每段四种输入。按教师、轻量首选及共识要求逐层划分。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.5}{10.3}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ block/.style={draw=ink!72,rounded corners=2pt,fill=ink!3,line width=.6pt,minimum height=21pt},
+ pass/.style={block,draw=jade,fill=jade!6},
+ line/.style={draw=ink!75,line width=.66pt,line join=round},
+ drop/.style={-{Stealth[length=3.4pt,width=3.25pt]},line width=.68pt,draw=rust},
+ keepflow/.style={-{Stealth[length=3.4pt,width=3.25pt]},line width=.68pt,draw=jade}]
+ \node[font=\sffamily\bfseries\fontsize{9.2}{11}\selectfont] at (120,158) {参考中性\quad $59$ 段 $\times$ 四种输入 $=236$ 个位置};
+ \draw[line] (1,148)--(239,148);
+ \node[block,minimum width=65pt] (T) at (33,128) {T 正确\enspace 19};
+ \node[block,minimum width=87pt] (L) at (120,128) {仅 L 正确\enspace 155};
+ \node[block,minimum width=65pt] (N) at (207,128) {两者皆错\enspace 62};
+ \node[text=rulegray] at (33,104) {改错 1 次};
+ \node[block,minimum width=87pt] (H) at (120,90) {H 也判中性\enspace 64};
+ \node[block,minimum width=87pt] (HT) at (120,52) {HT 支持中性\enspace 11};
+ \draw[keepflow] (L.south)--(H.north);
+ \draw[keepflow] (H.south)--(HT.north);
+ \draw[drop] (120,109)--(153,109);
+ \node[anchor=west,text=rust] at (157,109) {H 未支持 91};
+ \draw[drop] (120,71)--(153,71);
+ \node[anchor=west,text=rust] at (157,71) {HT 未支持 53};
+ \node[pass,minimum width=65pt] (keep) at (33,13) {保留 18};
+ \node[pass,minimum width=87pt] (gain) at (120,13) {复核后新增 11};
+ \node[pass,minimum width=65pt,text=jade] (end) at (207,13) {\textbf{命中 29}};
+ \draw[line] (T.south)--(33,111);
+ \draw[keepflow] (33,97)--(keep.north);
+ \draw[keepflow] (HT.south)--(gain.north);
+ \node at (71,13) {$+$};
+ \node at (169,13) {$=$};
+\end{tikzpicture}%
+}

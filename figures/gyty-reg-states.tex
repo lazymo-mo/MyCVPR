@@ -20,7 +20,7 @@
  \draw[arr] (165,102.5)--(165,72.5);
  \draw[tip] (222,72.5)--(222,102.5);
  \node[fill=white,inner sep=2pt] at (165,87) {暂停};
- \node[fill=white,inner sep=2pt,text=jade] at (222,87) {恢复或推进};
+ \node[fill=white,inner sep=2pt,text=jade] at (222,87) {恢复或对话推进};
  \node[box,minimum width=80pt,minimum height=50pt] (a) at (366,95) {\textbf{复测 $A$}\\[4pt]后测与体验\\可跳过};
  \node[accent,minimum width=77pt,minimum height=50pt] (r) at (474,95) {\textbf{结果 $R$}\\[4pt]展示变化\\提供下一步};
  \draw[arr] (271,106)--(326,106);
@@ -36,7 +36,7 @@
  \draw[tip] (346,120)--(346,144)--(386,144)--(386,120);
  \node[text=jade] at (366,155) {补充或修改评分};
  \draw[arr] (474,120)--(474,144);
- \node at (474,155) {返回识别页};
+ \node at (474,155) {返回原入口};
  \draw[backedge] (r.south)--(474,11)--(41,11)--(q.south);
  \node[fill=white,inner xsep=6pt,text=rulegray] at (252,11) {再试一次，清空本轮评分并重新预选};
  \node[note] at (384,40) {到时只提示复测，仍可继续当前练习};
