@@ -12,10 +12,11 @@
 \algrenewcommand{\algorithmicthen}{\textbf{则}}
 \algrenewcommand{\algorithmicelse}{\textbf{否则}}
 \algrenewcommand{\algorithmicreturn}{\textbf{返回}}
+\algrenewcommand{\algorithmicforall}{\textbf{遍历}}
+\algrenewcommand{\algorithmicdo}{\textbf{执行}}
 \algrenewcommand{\algorithmicindent}{1.2em}
 \algrenewcommand{\alglinenumber}[1]{\scriptsize\textcolor{rulegray}{#1}}
-\usepackage{xcolor,tikz}
-\usetikzlibrary{arrows.meta,calc,positioning}
+\usepackage{xcolor,etoolbox}
 \usepackage{flushend}
 \definecolor{ink}{HTML}{18364B}
 \definecolor{jade}{HTML}{116B67}
@@ -29,19 +30,24 @@
 \setlength{\emergencystretch}{1em}
 \clubpenalty=10000
 \widowpenalty=10000
-\setlength{\textfloatsep}{12pt plus 2pt minus 2pt}
-\setlength{\dbltextfloatsep}{14pt plus 2pt minus 2pt}
-\setlength{\intextsep}{10pt plus 2pt minus 2pt}
+% 图注保持模板规定的字号。给连续排布的单栏图和通栏图留出相同的间距。
+\setlength{\textfloatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{11pt plus 2pt minus 2pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\floatsep}{10pt plus 2pt minus 2pt}
+\setlength{\dblfloatsep}{10pt plus 2pt minus 2pt}
+\AtBeginEnvironment{figure}{\linespread{1.16}\selectfont}
+\AtBeginEnvironment{figure*}{\linespread{1.16}\selectfont}
 \hfuzz=0.2pt
 \vfuzz=0.2pt
 \newcommand{\Acc}{\operatorname{Acc}}
 \newcommand{\ind}[1]{\mathbf{1}\!\left[#1\right]}
 \newcommand{\keyterm}[1]{\textbf{#1}\quad}
 \newcommand{\nref}[1]{式\,(\ref{#1})}
-% 在双栏或单栏内水平居中。图与题注之间的间距保持一致。
+% 图件按实际栏宽输出。编译只需矢量 PDF，修改图形见 artwork/README.md。
 \newcommand{\paperdiagram}[1]{%
-  \par\hbox to\linewidth{\hss\input{figures/gyty-#1}\unskip\hss}%
-  \nobreak\vskip 4pt}
+  \par\hbox to\linewidth{\hss\includegraphics[width=\linewidth]{figures/gyty-#1.pdf}\hss}%
+  \nobreak\vskip 3pt}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 \newcolumntype{P}[1]{>{\raggedright\arraybackslash}p{#1}}
 \renewcommand{\figurename}{图}
@@ -64,18 +70,18 @@
 \maketitle
 
 \begin{abstract}
-桌面交流中，转写缺失、面部离开画面或音轨中断都会改变模型可用的情绪线索。本文以 Light-MER 的三分类输出为识别基准，研究在保留其冻结主干的条件下，引入多模态大模型能否改善不同输入条件下的情感极性判断，并将识别结果用于用户可纠正的自适应调节。系统从同一次 Light-MER 编码获得原始判断和线性分类头输出，引入含 Qwen2.5-Omni-3B 的复合教师，通过多模型共识提出改判，再由 C2 检查中性冲突、缺音频稳定性及负向转正向的预期收益。五套历史数据共 $7\,247$ 条记录，按数据集与四种输入条件等权计算，Light-MER 单独运行的准确率与 Macro-F1 为 54.36\% 和 50.28\%，与教师等权融合后为 64.09\% 和 57.25\%，C2 为 69.44\% 和 59.86\%。其中缺文本时 C2 相对 Light-MER 的准确率提高 31.86 个百分点，完整输入时提高 4.92 个百分点。在 EmotionTalk 的 500 段探索性复测中，两项平均指标分别提高 27.75 和 6.37 个百分点，中性召回率却下降 60.17 个百分点。桌面端按发言编号传递识别摘要，允许用户纠正感受并调整练习。同一合成发言在约 1.30 秒停顿下，调整收句策略后保留的语音由 2.14 秒增至 8.02 秒。系统已通过逐句核对、授权变更和复测等功能检查，实际调节效果仍需用户对照研究。
+语音停顿、转写误差和画面缺失都会改变情绪识别的依据。本文以冻结的 Light-MER 为基准，复用其表征训练线性分类头，并引入结合 Qwen2.5-Omni-3B 与桌面特征的复合教师。系统从教师初判出发，仅在轻量侧两种读出与融合结果一致时提出改判。原方案 C 复核转向中性的候选，C2 进一步检验缺音频时的稳定性和负向转正向的风险。在五套历史数据的 $7\,247$ 条记录上，对数据集和四种输入等权平均，Light-MER、与教师直接等权融合的 LT、C2 的准确率分别为 54.36\%、64.09\%、69.44\%，Macro-F1 分别为 50.28\%、57.25\%、59.86\%。C2 相对 Light-MER 的准确率增量在缺文本时为 31.86 个百分点，在完整输入时为 4.92 个百分点。相对 C，新增复核使历史平均准确率下降 0.32 个百分点，在负向占 83.20\% 的 EmotionTalk 探索性复测中则提高 1.55 个百分点。复测的 500 段视频在四种输入下共形成 $2\,000$ 次判断，C2 比 Light-MER 净多判对 555 次，但中性召回率下降 60.17 个百分点。桌面端允许用户纠正感受、改选练习并调整后续步骤。功能测试验证了这些反馈能改变系统决策，练习效果仍需对照研究。
 \end{abstract}
 {\small\noindent\textbf{关键词}\quad Light-MER、多模态大模型、多模态情绪识别、情感极性、缺失模态、决策融合、自适应调节、人机交互\par}
 
 \section{项目背景与研究现状}\label{sec:background}
 
 \subsection{项目背景与实际应用需求}
-一次模拟答辩中，发言者说“明天就要上台答辩了”，停顿两秒后补充“我准备了好久，还是怕一开口就忘词”。前半句只交代安排，担忧出现在后半句。如图~\ref{fig:utterance}所示，过早结束收音会使两句话分属不同语段。即使分类器准确理解了前半句，系统仍可能错过用户最希望得到回应的内容。
+在一次模拟答辩中，发言者说“明天就要上台答辩了”，停顿两秒后补充“我准备了好久，还是怕一开口就忘词”。前半句只交代安排，担忧出现在后半句。如图~\ref{fig:utterance}所示，过早结束收音可能使系统只依据第一句作出回应。后文分别用受控人声序列和合成语音检验这一边界。
 
 \begin{figure}[!htb]
  \paperdiagram{utterance}
- \caption{模拟发言的收句边界。首段人声超过 1.2 秒，竖虚线标出常规等待的截止时刻。波形仅作示意。}
+ \caption{模拟发言的收句边界。首段人声超过 1.2 秒，竖虚线标出自然停顿模式的收句阈值。波形仅作示意。}
  \label{fig:utterance}
 \end{figure}
 
@@ -91,7 +97,7 @@
 一段视频的情绪标注可能只对应其中短暂的表情变化。Wang 等人将视频分成多个时序片段，利用多实例学习处理视频级标签与局部表情之间的差异\cite{wang2023dfer}。因此，面部暂时离开画面与持续呈现中性表情应分别记录，前者缺少可用于判断的视觉线索。
 
 \keyterm{文本}
-转写把发言中的词语交给模型。Ghosal 等人利用事件和心理状态等常识解释对话语境\cite{ghosal2020cosmic}。Wu 等人发现，自动语音识别（ASR）误识情感词时，原句的情感方向可能改变\cite{wu2022swrm}。例如开篇发言若遗漏“还是怕忘词”，文字就只剩准备充分的描述。
+转写把发言中的词语交给模型。Ghosal 等人利用事件和心理状态等常识解释对话语境\cite{ghosal2020cosmic}。Wu 等人发现，自动语音识别（ASR）误识情感词时，原句的情感方向可能改变\cite{wu2022swrm}。例如开篇发言若遗漏“还是怕一开口就忘词”，文字就只剩答辩安排和准备时长。
 
 \subsection{多模态融合与模态缺失研究现状}
 多模态融合首先要处理不同步的线索。MulT 通过跨模态注意力关联不同采样率的未对齐序列\cite{tsai2019mult}。CH-SIMS 同时提供单模态与多模态标注，使研究者能够考察加入某路信息后判断如何变化\cite{yu2020chsims}。在开篇场景中，笑容和“怕忘词”即使出现在同一时刻，仍可能指向不同方向。时间对齐与冲突处理由此成为两个需要分别检验的问题。
@@ -101,7 +107,7 @@
 \keyterm{Light-MER 的设计与本文的起点}
 Zheng 等人提出的 Light-MER 用较小的语言模型联合理解声音、人脸和字幕\cite{zheng2026light}。语音编码器 HuBERT 提取声音特征，视觉编码器 CLIP 处理人脸。模型将声画特征投影到语言模型的输入空间，与字幕词元和任务指令一起送入 Qwen3-0.6B。训练时先用以 Qwen3-8B 为主干的教师指导学生学习，再通过多奖励强化学习改进输出。
 
-本文冻结其第二阶段学生模型，读取负向、中性、正向三类分数，记为 L。另在同一组特征上训练线性头 H，并在推理时接入含 Qwen2.5-Omni-3B 的复合教师 T\cite{xu2025omni}。原教师提供训练信号，T 则逐段参与本文的决策。
+本文用冻结的第二阶段学生模型做三分类。在同一条任务指令下，读取负向、中性、正向三类分数，以此作为基准 L。另用冻结特征训练线性头 H，并在推理时接入含 Qwen2.5-Omni-3B 的复合教师 T\cite{xu2025omni}。Light-MER 原有的教师只提供训练信号，本文的 T 逐段给出初判。
 
 \begin{figure}[!htb]
  \paperdiagram{mean-pair}
@@ -159,24 +165,24 @@ Gross 将情绪调节分为识别、策略选择与实施等阶段\cite{gross201
 \end{table}
 
 \keyterm{实验基准与推理初判}
-参照统一评测协议\cite{lian2024merbench}，固定原片、可用输入与参考标签。L 表示单独运行 Light-MER 的输出，所有增强方法都与它配对。T 表示含大模型的复合教师。为比较同一轻量模型接入教师前后的差异，先保持 L 不变，将 L 与 T 等权融合得到 LT。随后比较自研共识融合 C 及其改进方法 C2。C 和 C2 在推理时以 T 为初判，因而还需以 T 为参照核对轻量侧究竟纠正了哪些错误。
+固定同一原片的输入条件和参考标签\cite{lian2024merbench}，以单独运行 Light-MER 的输出 L 衡量系统的整体提升。将 L 与复合教师 T 等权融合得到 LT，用于考察增加教师证据的作用。共识方案 C 与改进方案 C2 均从 T 出发，只有满足条件才改判。因而，考察轻量侧对初判的纠错能力要与 T 比较，考察新增复核的作用则要比较 C2 与 C。
 
 \begin{figure}[!htb]
  \paperdiagram{protocol}
- \caption{同片比较的两种设计。勾号表示允许使用该模态。中文回放只在有声音且允许文字的两行更换转写来源，四种输入的情绪标签均固定。}
+ \caption{同片比较的两种设计。\textbf{a}，勾号表示允许使用该模态，横线表示屏蔽。\textbf{b}，仅完整和缺画面两种输入更换转写来源。四种输入的情绪标签均固定。}
  \label{fig:protocol}
 \end{figure}
 
-图~\ref{fig:protocol}将一段原片展开成四种输入。历史五套有 $7\,247\times4=28\,988$ 个判断位置，EmotionTalk~\cite{sun2025emotiontalk} 复测另有 $500\times4=2\,000$ 个。L、T、HT、C、C2 为共同的五种方法，共有 $6\times4\times5=120$ 个混淆矩阵。HT 是 H 与 T 的等权融合。LT 等扩展方法在历史数据上对照，复测中的补算另行标明。复测的 500 段取自首测 $1\,929$ 段，仅作探索性比较。
+图~\ref{fig:protocol}将一段原片展开成四种输入。历史五套有 $7\,247\times4=28\,988$ 个评测位置，EmotionTalk~\cite{sun2025emotiontalk} 的 500 段复测另有 $2\,000$ 个。两批共同评测 L、T、HT、C、C2，其中 HT 为线性头 H 与 T 的等权融合。六套数据、四种输入和五种方法共得到 120 个混淆矩阵。LT 等扩展对照中的事后补算另行标明。复测片段均取自首测的 $1\,929$ 段，首测参与了 C2 的设计，故复测只作探索性比较。
 
 \keyterm{为什么按数据集等权}
-CH-SIMS v1、CH-SIMS v2、MER 2023、MOSI 和 MOSEI 分别有 457、$1\,034$、411、686 和 $4\,659$ 条记录。若直接合并计数，MOSEI 占 64.29\%。为使各数据集权重均为 20\%，设第 $d$ 套数据有 $n_d$ 条记录，方法 $M$ 在条件 $u$ 下判对 $h_{du}(M)$ 条。历史准确率为
+历史五套的样本量从 411 到 $4\,659$ 不等（表~\ref{tab:expdata}）。若合并计数，MOSEI 占 $4\,659/7\,247\approx64.29\%$。为使每套数据权重均为 20\%，设第 $s$ 套数据有 $n_s$ 条记录，方法 $M$ 在输入条件 $d$ 下判对 $h_{sd}(M)$ 条。历史准确率为
 \begin{equation}
  \Acc_{\rm hist}(M)=\frac{1}{20}
- \sum_{d=1}^{5}\sum_{u=1}^{4}\frac{h_{du}(M)}{n_d}.
+ \sum_{s=1}^{5}\sum_{d=1}^{4}\frac{h_{sd}(M)}{n_s}.
  \label{eq:histacc}
 \end{equation}
-未给出判断的记录保留在分母中。召回率和宏平均 F1 也先在每个数据集、每种条件内计算，再对 20 组结果取均值。第~\ref{sec:c2trace}~节用实际改判数说明这种汇总方式与直接合并计数的区别。
+未判断的位置仍计入分母。召回率和 Macro-F1 也先在各数据集、各条件内计算，再对 20 组结果取均值。第~\ref{sec:expcompare}~节另报告合并计数和剔除已知重复记录后的结果。
 
 \keyterm{调节与实时交互}
 固定同一份识别摘要，依次改变自述、偏好和手动选择，检查推荐依据与实际活动。练习开始后再调整当前步骤，核对已完成记录是否保留。对实时交互，安排相邻两句的识别结果逆序返回，在等待期间切换发言、修改转写或撤回授权，检查过期判断是否被错误带入下一轮对话。
@@ -186,7 +192,7 @@ CH-SIMS v1、CH-SIMS v2、MER 2023、MOSI 和 MOSEI 分别有 457、$1\,034$、4
 
 \begin{figure}[!htb]
  \paperdiagram{route}
- \caption{研究技术路线。识别实验核对分类得失，交互测试核对操作结果，两条路径在同一条发言上联合验证。}
+ \caption{研究技术路线。\textbf{a}，检验教师与条件复核对 Light-MER 的增强作用。\textbf{b}，检验用户操作对推荐和练习的影响。两条路径在同一条发言上联合验证。}
  \label{fig:route}
 \end{figure}
 
@@ -201,7 +207,7 @@ CH-SIMS v1、CH-SIMS v2、MER 2023、MOSI 和 MOSEI 分别有 457、$1\,034$、4
 
 \begin{figure*}[t]
  \paperdiagram{architecture}
- \caption{观颜听语系统总体架构与数据流程。实线连接同一语段的识别、核对、练习与反馈环节。虚线表示直接自述和用户主动调整的路径。自述可以绕过采集与识别，练习结束后的反馈单独记录。}
+ \caption{观颜听语系统总体架构。\textbf{a}，同一语段经特征提取、L、H、T 三路读出与 C2 条件复核，得到情绪方向、分数与分歧标记。\textbf{b}，用户选定语段后核对摘要，也可直接自述。虚线表示用户主动输入或调整，练习结束后的反馈单独记录。}
  \label{fig:architecture}
 \end{figure*}
 
@@ -220,7 +226,7 @@ CH-SIMS v1、CH-SIMS v2、MER 2023、MOSI 和 MOSEI 分别有 457、$1\,034$、4
 语音陪伴只使用声音和获准生成的转写。说话过程中的暂判留在本机，收句后才形成整句判断。对于图~\ref{fig:utterance}中的停顿，延长等待可以保留后半句的担忧。使用者也可以手动收句，或完全跳过识别，直接填写当前感受并选择练习。
 
 \keyterm{停顿何时结束一句话}
-语音陪伴将 16\,kHz 音频分成每块 512 个采样点的序列。设 $q_k$ 为第 $k$ 块的语音活动检测分数，$V_n$ 为当前语段前 $n$ 块内累计的人声时长。常规模式对随后的静音使用等待阈值 $\tau_n$，单位为秒，
+语音陪伴将 16\,kHz 音频分成每块 512 个采样点的序列。设 $q_k$ 为第 $k$ 块的语音活动检测分数，$V_n$ 为当前语段前 $n$ 块内累计的人声时长。自然停顿模式对随后的静音使用等待阈值 $\tau_n$，单位为秒，
 \begin{equation}
  \begin{aligned}
  V_n&=0.032\sum_{k=1}^n\ind{q_k\ge 0.5},\\
@@ -239,13 +245,13 @@ CH-SIMS v1、CH-SIMS v2、MER 2023、MOSI 和 MOSEI 分别有 457、$1\,034$、4
  \label{fig:pausereplay}
 \end{figure}
 
-为单独检验分段逻辑，向项目收句模块输入取值为 1 或 0 的人声和静音序列。图~\ref{fig:pausereplay}中，开头 37 块累计 1.184 秒，2.016 秒的停顿仍能保留续说。增加一块后，人声累计 1.216 秒，常规模式在第 51 个静音块结束时已收句。切换为耐心等待后，又能收到后半句。式~(\ref{eq:endpoint})给出的是阈值，程序逐块比较时间戳，实际触发时刻可能略晚。该回放检验收句边界，未测量真实环境下人声检测的准确率。
+为单独检验分段逻辑，向项目收句模块输入取值为 1 或 0 的人声和静音序列。图~\ref{fig:pausereplay}中，开头 37 块累计 1.184 秒，2.016 秒的停顿仍能保留续说。增加一块后，人声累计 1.216 秒，自然模式在第 51 个静音块结束时已收句。切换为耐心等待后，又能收到后半句。式~(\ref{eq:endpoint})给出的是阈值，程序逐块比较时间戳，实际触发时刻可能略晚。该回放检验收句边界，未测量真实环境下人声检测的准确率。
 
 \subsection{情绪量化指标及数学定义}\label{sec:quant}
 系统区分三个量化对象。情绪方向及其支持分数描述模型对语段的判断，通道分歧描述不同输入的明确线索是否一致，困扰程度描述用户在练习前后的感受。
 
 \keyterm{情绪方向与支持分数}
-设第 $i$ 个语段的时间区间为 $I_i=[t_i^{s},t_i^{e})$。令 $\mathcal Y=\{-1,0,+1\}$ 分别表示负向、中性和正向。对于带连续效价标注 $v_i$ 的数据，参考类别为 $y_i=\operatorname{sgn}(v_i)$。同一方向内的强弱信息在此映射中被舍去。
+设第 $i$ 个语段的时间区间为 $I_i=[t_i^{s},t_i^{e})$。令 $\mathcal Y=\{-1,0,+1\}$ 分别表示负向、中性和正向。历史数据沿用项目既有的三类标签。对于本文按连续效价 $v_i$ 重新划分的 EmotionTalk 片段，参考类别为 $y_i=\operatorname{sgn}(v_i)$。同一方向内的强弱信息在此映射中被舍去。
 
 对产生有效判断的语段，记系统采用的类别为 $\hat y_i\in\mathcal Y$，与该次判断对应的归一化分数为 $\mathbf s_i$。定义展示分数 $s_i^\star$ 为所选类别的分量，
 \begin{equation}
@@ -253,7 +259,7 @@ CH-SIMS v1、CH-SIMS v2、MER 2023、MOSI 和 MOSEI 分别有 457、$1\,034$、4
  s_i^\star=s_{i,\hat y_i}.
  \label{eq:support}
 \end{equation}
-各分量非负且总和为 1。第~\ref{sec:c2trace}~节的算例显示“偏负向，T 支持分数 50.0\%”，表示所用教师向量中负向分量为 0.50。这个数值既不代表用户的困扰程度，也不等于该条预测的实测准确率。证据不足而暂缓判断时，类别和分数均留空。
+各分量非负且总和为 1。若教师判为负向且模型保留初判，展示分数就是教师的负向分量。它表示模型对该类别的相对支持，不能直接解释为用户的困扰程度或判断正确的概率。证据不足而暂缓判断时，类别和分数均留空。
 
 \keyterm{通道分歧}
 记模态集合为 $\mathcal M=\{a,v,x\}$，分别表示声音、画面与文字。轻量侧和教师侧实际使用的模态取并集，作为本段的输入记录。用于解释的单通道分数则取自教师 T 在各可用模态上的单独输出。因此，某路即便参与了轻量分支的计算，也可能没有对应的单通道分数。将每路提示当作一张投票会混淆这两种信息。

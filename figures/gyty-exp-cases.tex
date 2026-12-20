@@ -6,37 +6,39 @@
  flow/.style={-{Stealth[length=3.6pt,width=3.9pt]},line width=.75pt,draw=rulegray}]
  \node at (17,148) {样本};
  \node at (62,148) {输入};
- \node at (111,148) {\textbf{L}};
- \node at (145,148) {\textbf{H}};
- \node at (179,148) {\textbf{T}};
- \node at (221,148) {\textbf{HT}};
- \node at (277,148) {\textbf{C}};
- \node at (334,148) {\textbf{C2}};
- \node at (395,148) {返回原因};
- \node at (454,148) {真值};
- \node at (492,148) {命中};
+ \node at (104,148) {\textbf{L}};
+ \node at (132,148) {\textbf{H}};
+ \node at (160,148) {\textbf{T}};
+ \node at (192,148) {\textbf{HT}};
+ \node at (237,148) {\textbf{共识 B}};
+ \node at (282,148) {\textbf{C}};
+ \node at (327,148) {\textbf{C2}};
+ \node at (392,148) {C2 路径};
+ \node at (454,148) {参考};
+ \node at (492,148) {C2 命中};
  \draw[ink!50,line width=.6pt] (0,137)--(510,137);
  \foreach \y/\id/\truth in {114/A/正,68/B/正,22/C/负}{
    \node[font=\sffamily\bfseries\fontsize{11}{13}\selectfont] at (17,\y) {\id};
    \node[font=\sffamily\bfseries\fontsize{10}{11}\selectfont] at (454,\y) {\truth};
    \draw[ink!27] (0,\y-23)--(510,\y-23);
  }
- \foreach \y/\caseView/\lgt/\caseHead/\tea/\caseHT/\cf/\caseOutput/\why/\col/\verdict in {
-   124/完整/负/负/正/负/负/负/R7 共识改判/rust/错,
-   104/缺文本/中/负/正/负/正/正/R1 无候选/jade/对,
-   78/完整/正/正/负/正/正/负/R5 保留初判/rust/错,
-   58/缺文本/中/负/正/正/正/正/R1 无候选/jade/对,
-   32/完整/正/正/负/正/正/正/R6 通过复核/rust/错,
-   12/缺文本/正/正/负/负/负/负/R1 无候选/jade/对}{
+ \foreach \y/\caseView/\lgt/\caseHead/\tea/\caseHT/\caseB/\cf/\caseOutput/\why/\col/\verdict in {
+   124/完整/负/负/正/负/负/负/负/R7 共识改判/rust/错,
+   104/缺文本/中/负/正/负/正/正/正/R1 无新候选/jade/对,
+   78/完整/正/正/负/正/正/正/负/R5 保留初判/rust/错,
+   58/缺文本/中/负/正/正/正/正/正/R1 无新候选/jade/对,
+   32/完整/正/正/负/正/正/正/正/R6 通过复核/rust/错,
+   12/缺文本/正/正/负/负/负/负/负/R1 无新候选/jade/对}{
    \node at (62,\y) {\caseView};
-   \fill[ink!5,rounded corners=2pt] (95,\y-8) rectangle ++(100,16);
-   \foreach \x/\caseValue in {111/\lgt,145/\caseHead,179/\tea,221/\caseHT,277/\cf}
+   \fill[ink!5,rounded corners=2pt] (90,\y-8) rectangle ++(84,16);
+   \foreach \x/\caseValue in {104/\lgt,132/\caseHead,160/\tea,192/\caseHT,237/\caseB,282/\cf}
      \node at (\x,\y) {\caseValue};
-   \draw[flow] (236,\y)--(262,\y);
-   \draw[flow] (292,\y)--(316,\y);
-   \fill[\col!10,rounded corners=2pt] (321,\y-8) rectangle ++(26,16);
-   \node[text=\col,font=\sffamily\bfseries\fontsize{9.3}{11}\selectfont] at (334,\y) {\caseOutput};
-   \node[minor] at (395,\y) {\why};
+   \draw[ink!25] (213,\y-8)--(213,\y+8);
+   \draw[flow] (248,\y)--(271,\y);
+   \draw[flow] (293,\y)--(310,\y);
+   \fill[\col!10,rounded corners=2pt] (314,\y-8) rectangle ++(26,16);
+   \node[text=\col,font=\sffamily\bfseries\fontsize{9.3}{11}\selectfont] at (327,\y) {\caseOutput};
+   \node[minor] at (392,\y) {\why};
    \node[text=\col,font=\sffamily\bfseries\fontsize{9.3}{11}\selectfont] at (492,\y) {\verdict};
  }
 \end{tikzpicture}%

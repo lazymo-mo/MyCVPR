@@ -3,7 +3,7 @@
 \raggedcolsend\clearpage
 \apphead{%
  \section{调节状态、测试用例与桌面界面}\label{app:ui}
- \noindent 用例从准备、执行、复测和结果四个阶段选取。测试在开始前固定活动和自述，随后每次只改变一个操作，观察活动记录、界面提示和下一次请求。用例编号只表示检查位置，不表示用户人数。\par\smallskip
+ \noindent 各行分别说明一项操作的前提、输入和可观察的结果。准备阶段核对推荐依据，执行阶段核对步骤记录，复测与结果阶段核对评分和下一次请求。编号用于定位用例，不代表用户人数。\par\smallskip
  \centering\small
  \appcaption{table}{调节状态的边界用例。$Q$ 为准备，$E_0$ 为运行，$E_1$ 为暂停，$A$ 为复测，$R$ 为结果。各行给出应核对的实际字段。}{tab:appstates}
  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.12}
@@ -12,7 +12,7 @@
  编号 & 状态变化 & 输入操作 & 通过条件\\
  \midrule
  01 & $Q\to Q$ & 否认偏负向，再自述紧张 & 原始摘要不改写，准备页按紧张重选感官引导\\
- 02 & $Q\to E_0$ & 手选任务拆解，前测为 0 & 感受保持紧张，活动为任务拆解，保留零分\\
+ 02 & $Q\to E_0$ & 自述紧张，手选任务拆解，前测为 0 & 感受保持紧张，活动为任务拆解，保留零分\\
  03 & $E_0\to E_0$ & 第一步完成后要求再小一点 & 首步仍完成，当前索引不回退，版本加一\\
  04 & $E_0\to E_0$ & 重复已处理指令或提交旧版本 & 本次修订无效，步骤、进度和版本均不变\\
  05 & $E_0\to E_1\to E_0$ & 暂停后恢复 & 暂停时长不计入执行时间，当前步骤保持不变\\
@@ -26,7 +26,7 @@
 }
 
 \keyterm{自动化测试如何计数}
-表~\ref{tab:appsuites}按测试文件分组。参数化用例按测试框架实际报告的条数计。表~\ref{tab:regreview}的 540 种评分输入和图~\ref{fig:ordercheck}的 54 个检查点单独统计，未重复加入自动化用例数。
+表~\ref{tab:appsuites}按框架报告的用例计数。另行核对的 256 组推荐输入、表~\ref{tab:regreview}的 540 组复测输入、10 组摘要保留检查和图~\ref{fig:ordercheck}的 54 个回调检查点均不计入表内。
 
 \begin{table}[!htb]
  \centering\small
@@ -87,6 +87,6 @@
  \appcaption{figure}{所选发言进入调节页后的本机回放。右上角为 7.3 秒语段，声音中性、画面偏正向、文字偏负向。用户可确认或不采用融合判断，前测仍未填写。界面使用本地引导。}{fig:uisummary}
  \par\vspace{12pt}
  \includegraphics[width=.92\textwidth]{figures/gyty-voice-ui.png}\par
- \appcaption{figure}{合成答辩发言的整句核对页。左下角可修改转写并控制本句分享，右上角只显示声音和文字。本次为模拟服务联测，画面中的连接状态不代表真实在线请求。}{fig:uivoice}
+ \appcaption{figure}{合成答辩发言的发送前核对页。左下角可修改转写、决定是否采用本句线索。右上角显示本句的声音和文字判断，尚未改变下方的练习。样例使用本机模拟回复，页面连接标记不能证明已发起真实在线请求。}{fig:uivoice}
 \par
 \endgroup

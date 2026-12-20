@@ -16,9 +16,9 @@
 
 \apphead{%
  \section{C2 决策路径与参数复核}\label{app:decision}
- \noindent 将算法~\ref{alg:origC}的原始候选与算法~\ref{alg:c2}的最终返回编号配对。表~\ref{tab:pathaudit}的列和对应表~\ref{tab:returns}，行和对应表~\ref{tab:nine}的九种组合。中性复核先于缺音频保护，负转正复核最后执行。仅在\nref{eq:noaudio}成立时检查缺音频稳定性。\par\smallskip
+ \noindent 表~\ref{tab:pathaudit}按初判 $t$、共识候选 $c$ 与最终返回编号 $R$ 交叉计数。列和对应表~\ref{tab:returns}，行顺序对应表~\ref{tab:nine}的九种组合。R0 缺少有效初判，单独计数，本批为零。超长原片未进入决策，仍计入评价分母。\par\smallskip
  \centering\small
- \appcaption{table}{初判、共识候选与返回原因的交叉计数。R0 无有效初判，实际为 0 次。表中横线为该路径不可能返回的编号。}{tab:pathaudit}
+ \appcaption{table}{原始候选与复核路径。横线表示在给定初判和候选下不可能出现的返回结果。多项检查适用时，按第三列所列顺序执行，遇到否决即停止。}{tab:pathaudit}
  \setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.10}
  \begin{tabular*}{\textwidth}{@{\extracolsep{\fill}}cclrrrrrrrrr@{}}
  \toprule
@@ -49,48 +49,43 @@
 缺失分数不能补为均匀分布。单分支并列按负、中、正的顺序取首项。HT 的最高分并列时，若 H 首选也在其中，则保留 H 的首选。缺音频检验要求严格领先，所以任一端点并列都会退回 T。中性保护条件取严格的 $\pi_t>\theta$，负转正则要求两项收益同时严格为正。
 
 \keyterm{校验依据}
-复算读取随项目保存的冻结参数和三分支分数。参数文件的 SHA-256 前十二位为 \texttt{658cb5f0b03c}，分数文件解压后为 \texttt{e4a053fb8543}。二者用作版本标识，程序核验完整摘要。超长原片在算法入口前排除，不计作 R0。
+复算读取随项目保存的冻结参数和三分支分数。参数文件的 SHA-256 前十二位为 \texttt{658cb5f0b03c}，分数文件解压后为 \texttt{e4a053fb8543}。二者用作版本标识，程序核验完整摘要。用封存分数绕过特征提取，可单独定位决策层的差异。
 
 \begin{algorithm}[!htb]
- \caption{从封存分数复算 C、C2 与返回原因}\label{alg:replayall}
+ \caption{用同一组分数核对决策路径、指标与消融结果}\label{alg:replayall}
  \small\linespread{1.05}\selectfont
  \begin{algorithmic}[1]
- \Require $d,S_L,S_T$，三路分数，冻结参数
- \Ensure 原 C、C2、返回编号与显示分数
- \State 归一化各有效分支，按约定顺序取首选
- \If{T 无证据}
-   \State \Return $(\bot,\bot,\mathrm{R0},\bot)$
- \EndIf
- \State $t\gets\ell_T,\ c\gets t$
- \If{L、H 均有效且 $\ell_L=\ell_H$}
-   \State $\mathbf p^{HT}\gets(\mathbf p^H+\mathbf p^T)/2$
-   \If{$p^{HT}_{\ell_H}=\max_k p^{HT}_k$}
-      \State $c\gets\ell_H$
-   \EndIf
- \EndIf
- \If{$c=t$}
-    \State \Return $(t,t,\mathrm{R1},\mathbf p^T)$
- \EndIf
- \If{$c=0$}
-    \State 调用算法~\ref{alg:gain}得到 $g_A,g_F,\pi_t$
-    \If{$g_A+g_F\le0$ 且 $\pi_t>\theta$}
-       \State \Return $(t,t,\mathrm{R2},\mathbf p^T)$
+ \Require 封存分数、模态标记、冻结参数、评测清单
+ \Ensure 路径计数、五种方法及四组开关的混淆计数
+ \State 按数据集和输入条件初始化各方法的计数
+ \ForAll{清单中的原片及其四种条件 $d$}
+    \If{标记为超长}
+      \State 所有方法记为未判，不生成返回编号
+    \Else
+      \State 读取当前条件的分数及 $S_L,S_T$
+      \State 归一化有效分支，组成证据 $\mathcal E$
+      \State $(y_C,c,r)\gets$ 算法~\ref{alg:origC}$(\mathcal E,d)$
+      \State 从算法~\ref{alg:c2}调用原 C 后的位置继续
+      \State 得到 $(\hat y,\mathbf s,R)$，核对封存类别及路径
+      \If{$R=\mathrm{R0}$}
+         \State 单独累计无有效初判的次数
+      \Else
+         \State 将 $(\ell_T,c,R)$ 对应的计数加一
+      \EndIf
+      \State 保存 L、T、HT、C 与 C2 的预测
+      \ForAll{$(a,p)\in\{0,1\}^2$}
+         \State 从同一个 $(y_C,c,r)$ 重放后续检查
+         \State 仅启用对应开关，记录本组预测
+      \EndFor
+      \State 核对 $(0,0)$ 对应 C，$(1,1)$ 对应 C2
     \EndIf
- \EndIf
- \State $y_C\gets c$，$P\gets(t=-1\land c=+1)$
- \If{按\nref{eq:noaudio}缺音频且 $\Gamma(c)\le 0$}
-    \State $r\gets\mathrm{R4}$ 若 $P$ 成立，否则取 $\mathrm{R3}$
-    \State \Return $(y_C,t,r,\mathbf p^T)$
- \EndIf
- \If{$P$}
-    \State 调用算法~\ref{alg:gain}得到 $g_A,g_F,\pi_t$
-    \If{$\min(g_A,g_F)\le0$}
-       \State \Return $(y_C,t,\mathrm{R5},\mathbf p^T)$
-    \EndIf
-    \State \Return $(y_C,c,\mathrm{R6},\mathbf p^{HT})$
- \EndIf
- \State \Return $(y_C,c,\mathrm{R7},\mathbf p^{HT})$
+    \State 读取参考类 $y$，按各预测更新第 $y$ 行
+    \State 未判计入该行专列，保留其分母
+    \State 仅对 C 和 C2 分歧处累计改对、改错和仍错
+ \EndFor
+ \State 核对各矩阵行和均等于该类原片数
+ \State 按\nref{eq:expcounts}逐组计算指标，再等权汇总
  \end{algorithmic}
 \end{algorithm}
 
-按算法~\ref{alg:replayall}复算后，再对照参考类别。679 次负转正中有 220 次被接受，其中参考负、中、正分别为 50、34、136 次。该数包含历史数据与复测。
+算法~\ref{alg:replayall}先计算同一位置的所有预测，再读取其参考类。例如，用表~\ref{tab:expconflict}核对 R6，接受的负转正按负、中、正分为 50、34、136 次，合计 220 次。
