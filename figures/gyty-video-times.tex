@@ -1,0 +1,38 @@
+% 每个方格的两项共用该时刻实际转写。空白表示该时点超出相应视频的取样计划。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,every node/.style={inner sep=0pt,text=ink,
+  font=\sffamily\fontsize{9.2}{11}\selectfont,align=center}]
+ \node at (14,150) {样本};
+ \node at (56,150) {片长（秒）};
+ \node at (244,163) {\textbf{从开头累计至指定时刻（秒）}};
+ \node at (433,150) {\textbf{缓冲末点}};
+ \node at (489,150) {不同次数};
+ \foreach \ii/\name in {0/1.25,1/2.50,2/3.75,3/5.00,4/6.25,5/7.50}{
+   \node at (114+52*\ii,146) {\name};
+ }
+ \draw[ink!50,line width=.65pt] (0,136)--(513,136);
+ \draw[ink!28] (404,5)--(404,158);
+ \foreach \yy/\nm/\dur/\count in {124/A/7.765/4,103/B/7.320/1,82/C/8.520/2,61/D/5.610/1,40/E/6.320/0,19/F/7.639/1}{
+    \node at (14,\yy) {\textbf{\nm}};
+    \node at (56,\yy) {\dur};
+    \node at (489,\yy) {\count};
+    \draw[ink!16] (0,\yy-10.5)--(513,\yy-10.5);
+ }
+ % 0 表示两组相同，1 表示两组不同，均无逐时情绪真值。
+ \foreach \vy/\ord/\withoutV/\withV/\chg in {
+    124/0/中/负/1,124/1/中/正/1,124/2/负/正/1,124/3/负/正/1,124/4/正/正/0,124/6/负/负/0,
+    103/0/负/负/0,103/1/负/负/0,103/2/负/负/0,103/3/负/负/0,103/4/负/正/1,103/6/正/正/0,
+    82/0/正/正/0,82/1/正/正/0,82/2/正/正/0,82/3/负/正/1,82/4/负/负/0,82/5/负/正/1,82/6/负/负/0,
+    61/0/负/正/1,61/1/正/正/0,61/2/中/中/0,61/6/正/正/0,
+    40/0/中/中/0,40/1/正/正/0,40/2/正/正/0,40/3/正/正/0,40/6/正/正/0,
+    19/0/正/负/1,19/1/负/负/0,19/2/负/负/0,19/3/负/负/0,19/4/负/负/0,19/6/负/负/0}{
+   \pgfmathsetmacro{\vx}{114+52*\ord+7*(\ord==6)}
+   \ifnum\chg=1
+     \fill[jade!12] (\vx-23,\vy-8.5) rectangle (\vx+23,\vy+8.5);
+     \node[text=jade] at (\vx,\vy) {\textbf{\withoutV\,$\to$\,\withV}};
+   \else
+     \node[text=rulegray] at (\vx,\vy) {\withoutV\,$\to$\,\withV};
+   \fi
+ }
+ \draw[ink!50,line width=.55pt] (0,8.5)--(513,8.5);
+\end{tikzpicture}}

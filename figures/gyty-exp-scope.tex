@@ -1,0 +1,34 @@
+% 代入复测三项召回差后的零等值线，顶点 (0,0) 为全中性。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ minor/.style={font=\sffamily\fontsize{8.1}{9.4}\selectfont,text=rulegray}]
+ \node[anchor=west] at (0,176) {负向占比（\%）};
+ \node[anchor=east] at (238,176) {准确率差（百分点）};
+ \fill[jade!14] (24,24)--(24,156)--(56.47,123.53)--cycle;
+ \fill[rust!9] (24,24)--(56.47,123.53)--(156,24)--cycle;
+ \foreach \v in {0,25,50,75,100}{
+   \draw[ink!20,line width=.38pt] ({24+1.32*\v},24)--({24+1.32*\v},{156-1.32*\v});
+   \draw[ink!20,line width=.38pt] (24,{24+1.32*\v})--({156-1.32*\v},{24+1.32*\v});
+   \node[minor,anchor=east] at (19,{24+1.32*\v}) {\v};
+   \node[minor] at ({24+1.32*\v},15.5) {\v};
+ }
+ \draw[ink!55,line width=.5pt] (24,156)--(156,24);
+ \draw[ink!82,line width=.7pt] (24,156)--(24,24)--(156,24);
+ \node at (90,2.5) {正向占比（\%）};
+ \draw[ink,line width=1pt] (24,24)--(56.47,123.53);
+ \draw[ink!65,line width=.5pt] (56.47,123.53)--(70,154)--(79,154);
+ \node[anchor=west] at (82,154) {两种方法准确率相同};
+ \node[text=jade,rotate=72,font=\sffamily\bfseries\fontsize{8.7}{10}\selectfont] at (35,95) {C2 较高};
+ \node[text=rust,font=\sffamily\bfseries\fontsize{8.7}{10}\selectfont] at (90,43) {C 较高};
+ \foreach \xx/\yy/\tag/\dv/\col in {
+    30.6/133.82/复测构成/+1.55/jade,
+    73.94/89.40/历史平均构成/-1.52/rust,
+    68/68/三类等权/-1.57/rust}{
+    \draw[\col!70,line width=.6pt,densely dashed] (\xx,\yy)--(134,\yy);
+    \filldraw[fill=\col,draw=white,line width=.8pt] (\xx,\yy) circle[radius=3.1pt];
+    \node[anchor=west] at (139,\yy) {\tag};
+    \node[anchor=east,text=\col] at (237,\yy) {$\dv$};
+ }
+\end{tikzpicture}%
+}

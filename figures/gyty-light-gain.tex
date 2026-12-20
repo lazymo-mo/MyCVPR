@@ -1,0 +1,62 @@
+% 每个面板横轴均为 30 至 80。LT 采用与 C2 相同片段上的分支输出。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.9}{10.4}\selectfont,
+ every node/.style={inner sep=0pt,align=center,text=ink},
+ smalltype/.style={font=\sffamily\fontsize{8.2}{9.5}\selectfont,text=rulegray}]
+ \foreach \ox/\titleLM in {0/准确率,262/Macro-F1}{
+  \begin{scope}[shift={(\ox,0)}]
+   \node[anchor=west,font=\sffamily\bfseries\fontsize{10.6}{12}\selectfont] at (0,219) {\titleLM};
+   \draw[ink,line width=.9pt,fill=white] (85,219) circle[radius=2.6pt];
+   \node[anchor=west] at (92,219) {Light-MER};
+   \fill[rust] (161,216.4)--++(3.1,5.2)--++(-6.2,0)--cycle;
+   \node[anchor=west,text=rust] at (168,219) {\textbf{LT}};
+   \fill[jade] (211,219) circle[radius=2.7pt];
+   \node[anchor=west,text=jade] at (218,219) {\textbf{C2}};
+   \draw[ink!47,line width=.55pt] (0,209)--(247,209);
+   \node[smalltype] at (14,199) {输入};
+   \foreach \tick in {30,40,50,60,70,80}{
+    \node[smalltype] at ({36+1.68*(\tick-30)},199) {\tick};
+    \draw[ink!14,line width=.4pt] ({36+1.68*(\tick-30)},-3)--++(0,194);
+   }
+   \node at (139,199) {L};
+   \node[text=rust] at (169,199) {LT};
+   \node[text=jade] at (199,199) {C2};
+   \node at (233,199) {增量};
+   \foreach \y/\tag in {183/历史五套等权,83/EmotionTalk 复测}{
+     \fill[ink!6] (0,\y-7.3) rectangle ++(247,14.6);
+     \node[anchor=west,font=\sffamily\bfseries\fontsize{8.6}{10}\selectfont] at (3,\y) {\tag};
+   }
+  \end{scope}
+ }
+ \draw[ink!30] (254,-3)--(254,226);
+ \foreach \y/\tag/\la/\ta/\za/\da/\lf/\tf/\zf/\df in {
+   162/完整/66.57/72.05/71.48/+4.92/59.53/62.52/60.98/+1.46,
+   141/缺文本/35.84/53.19/67.70/+31.86/35.39/50.42/60.83/+25.44,
+   120/缺画面/59.40/67.53/71.48/+12.08/54.13/58.92/60.57/+6.44,
+   99/缺音频/55.64/63.60/67.11/+11.47/52.06/57.14/57.06/+5.00,
+   68/完整/54.80/68.00/74.00/+19.20/42.69/50.13/43.15/+0.46,
+   47/缺文本/38.80/60.00/74.60/+35.80/36.89/50.21/46.39/+9.51,
+   26/缺画面/44.00/54.60/64.60/+20.60/35.33/40.66/38.49/+3.16,
+   5/缺音频/40.60/55.80/76.00/+35.40/33.94/41.98/46.30/+12.36}{
+   \foreach \x/\bl/\directScore/\finalScore/\increase in {0/\la/\ta/\za/\da,262/\lf/\tf/\zf/\df}{
+    \begin{scope}[shift={(\x,\y)}]
+      \node at (14,0) {\tag};
+      \draw[jade!83,line width=1.55pt] ({36+1.68*(\bl-30)},0)--({36+1.68*(\finalScore-30)},0);
+      \ifdim\increase pt<2pt
+        \draw[ink,fill=white,line width=.9pt] ({36+1.68*(\bl-30)},0) circle[radius=3.35pt];
+        \fill[jade] ({36+1.68*(\finalScore-30)},0) circle[radius=1.85pt];
+      \else
+        \draw[ink,fill=white,line width=.9pt] ({36+1.68*(\bl-30)},0) circle[radius=2.6pt];
+        \fill[jade] ({36+1.68*(\finalScore-30)},0) circle[radius=2.35pt];
+      \fi
+      \draw[rust!80,line width=.55pt] ({36+1.68*(\directScore-30)},1.4)--++(0,3.5);
+      \fill[rust] ({36+1.68*(\directScore-30)},3.8)--++(2.9,4.8)--++(-5.8,0)--cycle;
+      \node at (139,0) {\bl};
+      \node[text=rust] at (169,0) {\directScore};
+      \node[text=jade] at (199,0) {\finalScore};
+      \node[anchor=east] at (247,0) {$\increase$};
+    \end{scope}
+   }
+ }
+\end{tikzpicture}%
+}

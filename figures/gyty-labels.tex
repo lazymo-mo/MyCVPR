@@ -1,0 +1,27 @@
+% 每列 4.7 pt。逐行绘制 50 × 10 个标记，按参考类别排序。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,
+  font=\sffamily\fontsize{8.7}{10}\selectfont,
+  every node/.style={align=center,text=ink,inner sep=0pt}]
+  \foreach \i in {0,...,499}{
+    \pgfmathsetmacro{\posx}{2.35+4.7*mod(\i,50)}
+    \pgfmathsetmacro{\posy}{44.65-4.7*int(\i/50)}
+    \ifnum\i<416
+      \fill[ink!92] (\posx,\posy) ++(-1.68,-1.68) rectangle ++(3.36,3.36);
+    \else\ifnum\i<475
+      \draw[rust,line width=.65pt] (\posx,\posy) ++(-1.35,-1.35) rectangle ++(2.7,2.7);
+    \else
+      \fill[jade] (\posx,\posy) circle[radius=1.82pt];
+    \fi\fi
+  }
+  \fill[ink!92] (20,70) rectangle ++(6,6);
+  \draw[rust,line width=.9pt] (100,70) rectangle ++(6,6);
+  \fill[jade] (183,73) circle[radius=3.3pt];
+  \node[anchor=west] at (30,73) {\textbf{负向}};
+  \node[anchor=west,text=rust] at (110,73) {\textbf{中性}};
+  \node[anchor=west,text=jade] at (190,73) {\textbf{正向}};
+  \node at (34,58) {416 段（83.2\%）};
+  \node at (114,58) {59 段（11.8\%）};
+  \node at (194,58) {25 段（5.0\%）};
+\end{tikzpicture}%
+}

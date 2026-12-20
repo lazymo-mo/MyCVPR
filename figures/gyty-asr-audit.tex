@@ -1,0 +1,48 @@
+% !TEX root = ../SaliencyCN.tex
+% 左侧按每一对的正确性分类。右侧仅取文字均非空且有变化的发言。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.7}{10}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ hint/.style={text=rulegray,font=\sffamily\fontsize{8.15}{9.6}\selectfont},
+ head/.style={anchor=west,font=\sffamily\bfseries\fontsize{9.9}{11.5}\selectfont}]
+ \node[head] at (0,117) {换用本机转写后的改判};
+ \node[hint,anchor=east] at (247,117) {2\,890 对判断};
+ \node[head] at (263,117) {Light-MER 的初始分差与改判率};
+ \node[hint,anchor=east] at (510,117) {2\,454 对判断};
+ \draw[ink!55,line width=.55pt] (0,106)--(247,106) (263,106)--(510,106);
+ \draw[ink!30] (255,0)--(255,123);
+ \foreach \xx/\tag in {10/方法,38/改判数,189/仍错,230/净增,279/分差,393/改判率,437/改判及总数,484/改对与改错}
+    \node[hint] at (\xx,94) {\tag};
+ \node[text=rust] at (85,94) {改错};
+ \node[text=jade] at (142,94) {改对};
+ \node[hint] at (336,94) {改判率（0 至 40\%）};
+ \draw[ink!22] (0,83)--(247,83) (263,83)--(510,83);
+ \draw[ink!50] (116,0)--(116,83);
+ \foreach \yy/\m/\cnt/\lost/\fix/\other/\net in {
+   72/L/349/180/103/66/-77,
+   51/LT/268/137/87/44/-50,
+   30/T/238/106/94/38/-12,
+   9/C2/238/103/96/39/-7}{
+    \node at (10,\yy) {\textbf{\m}};
+    \node at (38,\yy) {\cnt};
+    \fill[rust!87] (116,\yy-6.3) rectangle ++({-.33*\lost},12.6);
+    \fill[jade] (116,\yy-6.3) rectangle ++({.33*\fix},12.6);
+    \node[text=white] at ({116-.165*\lost},\yy) {\lost};
+    \node[text=white] at ({116+.165*\fix},\yy) {\fix};
+    \node at (189,\yy) {\other};
+    \node at (230,\yy) {$\net$};
+ }
+ \foreach \yy/\quart/\den/\num/\freq/\fix/\lost in {
+   72/1/613/210/34.26/77/86,
+   51/2/614/79/12.87/16/51,
+   30/3/613/41/6.69/8/28,
+   9/4/614/14/2.28/1/11}{
+    \node at (279,\yy) {Q\quart};
+    \fill[ink!6] (300,\yy-4.3) rectangle ++(72,8.6);
+    \fill[ink!88] (300,\yy-4.3) rectangle ++({1.8*\freq},8.6);
+    \node[anchor=east] at (408,\yy) {\freq\%};
+    \node at (437,\yy) {\num/\den};
+    \node at (483,\yy) {\textcolor{jade}{\fix}\enspace/\enspace\textcolor{rust}{\lost}};
+ }
+\end{tikzpicture}%
+}

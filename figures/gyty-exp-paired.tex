@@ -1,0 +1,35 @@
+% 固定条件，以 C 为起点。两个指标使用完全相同的单位和坐标范围。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.8}{10}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ minor/.style={font=\sffamily\fontsize{8.0}{9.5}\selectfont,text=rulegray}]
+ \node[anchor=west,font=\sffamily\bfseries\fontsize{9.6}{11}\selectfont] at (0,146) {C2 相对 C 的变化};
+ \node[minor,anchor=east] at (237,146) {配对 95\% 区间（百分点）};
+ \draw[ink!40] (0,136)--(237,136);
+ \fill[ink!4] (0,0) rectangle (237,24);
+ \foreach \k in {-4,-2,0,2,4,6}{
+    \draw[ink!15,line width=.4pt] ({91+13.2*\k},1)--++(0,115);
+    \node[minor] at ({91+13.2*\k},126) {$\k$};
+ }
+ \draw[ink!65,line width=.65pt] (91,1)--(91,116);
+ \node[minor] at (14,126) {条件};
+ \node[text=jade] at (190,126) {准确率};
+ \node[text=rust] at (223,126) {宏 F1};
+ \foreach \y/\name/\a/\lo/\hi/\f/\fl/\fh in {
+  104/完整/+1.60/.19/3.22/-0.04/-2.24/1.84,
+  81/缺文本/0.00/-.60/.57/-1.10/-3.37/.36,
+  58/缺画面/+0.80/0/1.86/+0.41/.01/.94,
+  35/缺音频/+3.80/2.16/5.66/+2.28/.26/4.06,
+  12/平均/+1.55/.84/2.35/+0.39/-.68/1.24}{
+    \node at (14,\y) {\name};
+    \draw[jade,line width=1.1pt] ({91+13.2*(\lo)},\y+3.5)--({91+13.2*(\hi)},\y+3.5);
+    \draw[rust,line width=1.1pt] ({91+13.2*(\fl)},\y-3.5)--({91+13.2*(\fh)},\y-3.5);
+    \foreach \xx in {\lo,\hi} \draw[jade,line width=.8pt] ({91+13.2*(\xx)},\y+1.3)--++(0,4.4);
+    \foreach \xx in {\fl,\fh} \draw[rust,line width=.8pt] ({91+13.2*(\xx)},\y-5.7)--++(0,4.4);
+    \fill[jade] ({91+13.2*(\a)},\y+3.5) circle[radius=2.5pt];
+    \fill[rust] ({91+13.2*(\f)},\y-3.5) ++(-2.2,-2.2) rectangle ++(4.4,4.4);
+    \node[text=jade] at (190,\y) {$\a$};
+    \node[text=rust] at (223,\y) {$\f$};
+ }
+\end{tikzpicture}%
+}

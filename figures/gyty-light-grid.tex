@@ -1,0 +1,69 @@
+% 有符号的差值均按未舍入分数复算。列与两幅图的颜色映射共用同一尺度。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.8}{10.5}\selectfont,
+ every node/.style={inner sep=0pt,align=center,text=ink},
+ minor/.style={font=\sffamily\fontsize{8.3}{9.5}\selectfont,text=rulegray}]
+ \foreach \ox/\metric in {0/准确率,261/Macro-F1}{
+  \begin{scope}[shift={(\ox,0)}]
+   \node[anchor=west,font=\sffamily\bfseries\fontsize{10.2}{12}\selectfont] at (0,160) {\metric};
+   \node[minor,anchor=east] at (248,160) {C2 减 Light-MER（百分点）};
+   \draw[ink!48] (0,150)--(249,150);
+   \node[anchor=west,minor] at (0,139) {数据集};
+   \foreach \xx/\tag in {72/完整,111/缺文本,150/缺画面,189/缺音频,230/平均}
+     \node at (\xx,139) {\tag};
+   \foreach \yy/\tag in {117/CH-SIMS v1,96/CH-SIMS v2,75/MER 2023,54/MOSI,33/MOSEI}
+     \node[anchor=west,font=\sffamily\fontsize{8.15}{9.4}\selectfont] at (0,\yy) {\tag};
+   \draw[ink!42] (0,20)--(249,20);
+   \draw[ink!36] (209.5,3)--(209.5,146);
+   \node[anchor=west,font=\sffamily\bfseries\fontsize{8.3}{10}\selectfont] at (0,8) {五套等权};
+  \end{scope}
+ }
+ \foreach \xx/\yy/\accChange/\macroChange in {
+    72/117/+6.78/+2.74,
+    111/117/+27.13/+21.25,
+    150/117/+13.35/+9.08,
+    189/117/+14.88/+7.42,
+    230/117/+15.54/+10.12,
+    72/96/+5.22/+2.18,
+    111/96/+31.24/+24.07,
+    150/96/+11.41/+6.72,
+    189/96/+13.64/+5.91,
+    230/96/+15.38/+9.72,
+    72/75/+12.17/+5.13,
+    111/75/+36.25/+24.68,
+    150/75/+22.38/+10.80,
+    189/75/+27.01/+14.64,
+    230/75/+24.45/+13.81,
+    72/54/+2.48/+0.93,
+    111/54/+42.42/+31.76,
+    150/54/+11.37/+6.58,
+    189/54/+2.48/-0.20,
+    230/54/+14.69/+9.77,
+    72/33/-2.06/-3.69,
+    111/33/+22.26/+25.42,
+    150/33/+1.87/-0.97,
+    189/33/-0.64/-2.76,
+    230/33/+5.36/+4.50}{
+   \foreach \xoff/\val in {0/\accChange,261/\macroChange}{
+     \begin{scope}[shift={({\xx+\xoff},\yy)}]
+      \ifdim\val pt<0pt
+        \fill[rust!17,rounded corners=1.4pt] (-18,-9.4) rectangle ++(36,18.8);
+        \node[text=rust!84!black] at (0,0) {$\val$};
+      \else
+        \pgfmathtruncatemacro{\levelLM}{min(96,8+2.1*abs(\val))}
+        \fill[jade!\levelLM,rounded corners=1.4pt] (-18,-9.4) rectangle ++(36,18.8);
+        \ifnum\levelLM>56
+          \node[text=white] at (0,0) {$\val$};
+        \else
+          \node[text=jade!66!black] at (0,0) {$\val$};
+        \fi
+      \fi
+     \end{scope}
+   }
+ }
+ \foreach \xx/\va/\vf in {72/+4.92/+1.46,111/+31.86/+25.44,150/+12.08/+6.44,189/+11.47/+5.00,230/+15.08/+9.59}{
+   \node at (\xx,8) {$\va$};
+   \node at (\xx+261,8) {$\vf$};
+ }
+\end{tikzpicture}%
+}

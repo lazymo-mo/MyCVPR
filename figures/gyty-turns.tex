@@ -1,0 +1,33 @@
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{9}{10.2}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ call/.style={-Latex,draw=ink!78,line width=.75pt},
+ ok/.style={-Latex,draw=jade,line width=.95pt},
+ guide/.style={font=\sffamily\fontsize{8.5}{10}\selectfont,text=rulegray}]
+ \fill[ink!3] (0,118) rectangle (500,200);
+ \fill[jade!5] (0,50) rectangle (500,117);
+ \fill[rust!5] (0,0) rectangle (500,49);
+ \foreach \x/\lab in {50/采集与转写,181/串行复核队列,320/发言列表与选择,455/调节页}{
+  \fill[ink] (\x-45,204) rectangle (\x+45,224);
+  \node[text=white,font=\sffamily\bfseries\small] at (\x,214) {\lab};
+  \draw[dashed,ink!30,line width=.56pt] (\x,204)--(\x,4);
+ }
+ \draw[call] (50,179)--(181,179) node[midway,above=3pt] {第一句入队 $K_1$};
+ \draw[call] (50,154)--(181,154) node[midway,above=3pt] {第二句入队 $K_2$};
+ \draw[call] (181,131)--(320,131) node[midway,above=3pt] {第一句完成，更新 $K_1$};
+ \node[guide] at (249,179) {先登记编号，再收结果};
+ \node[guide] at (389,169) {跟随最新发言};
+ \node[guide] at (389,154) {第二句仍在等待};
+ \draw[ok] (320,110)--(350,110)--(350,96)--(320,96);
+ \node[anchor=west,text=jade] at (359,103) {用户固定 $K_1$};
+ \draw[call] (181,83)--(320,83) node[midway,above=3pt] {第二句完成，只更新 $K_2$};
+ \draw[ok] (320,62)--(455,62) node[midway,above=3pt,text=jade] {送入第一句的摘要};
+ \node[guide] at (115.5,87) {短时趋势仍在更新};
+ \node[guide] at (115.5,71) {所选区间不随之改变};
+ \draw[-Latex,rust,line width=.8pt] (320,32)--(181,32) node[midway,above=2pt,text=rust] {撤权，取消后续任务};
+ \draw[dashed,rust,line width=.82pt] (181,11)--(308,11) node[midway,above=2pt,text=rust] {旧会话事件迟到};
+ \draw[rust,line width=1.2pt] (312,7)--(320,15) (312,15)--(320,7);
+ \node[text=rust] at (389,26) {旧判断不再可选};
+ \node[guide] at (389,12) {可直接自述};
+\end{tikzpicture}%
+}

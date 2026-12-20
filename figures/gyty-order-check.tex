@@ -1,0 +1,89 @@
+% 每个“待”或方向来自 Qt 窗口实际尝试带入调节页时返回的摘要。
+\resizebox{\columnwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.6}{10}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ minor/.style={font=\sffamily\fontsize{8.1}{10}\selectfont,text=rulegray}]
+ \node[anchor=west] at (0,158) {返回顺序};
+ \node[minor,anchor=west] at (0,143) {返回次数};
+ \foreach \x/\id in {77/1,141/2,205/3}{
+   \node at (\x,158) {选第 \id\ 句};
+   \foreach \i in {1,2,3}{
+     \node[minor] at ({\x+18.4*(\i-2)},143) {\i};
+   }
+ }
+ \draw[ink!50,line width=.55pt] (0,135)--(235,135);
+ \node at (19,124) {$1\!\to\!2\!\to\!3$};
+ \foreach \v [count=\j from 0] in {正,正,正,待,中,中,待,待,负}{
+   \pgfmathsetmacro{\cellx}{58.6+18.4*mod(\j,3)+64*int(\j/3)}
+   \def\pending{待}
+   \ifx\v\pending
+      \fill[rulegray!10] (\cellx-8.5,116) rectangle ++(17,16);
+      \node[text=rulegray] at (\cellx,124) {待};
+   \else
+      \fill[jade!12] (\cellx-8.5,116) rectangle ++(17,16);
+      \node[text=jade] at (\cellx,124) {\v};
+   \fi
+ }
+ \node at (19,105) {$1\!\to\!3\!\to\!2$};
+ \foreach \v [count=\j from 0] in {正,正,正,待,待,中,待,负,负}{
+   \pgfmathsetmacro{\cellx}{58.6+18.4*mod(\j,3)+64*int(\j/3)}
+   \def\pending{待}
+   \ifx\v\pending
+      \fill[rulegray!10] (\cellx-8.5,97) rectangle ++(17,16);
+      \node[text=rulegray] at (\cellx,105) {待};
+   \else
+      \fill[jade!12] (\cellx-8.5,97) rectangle ++(17,16);
+      \node[text=jade] at (\cellx,105) {\v};
+   \fi
+ }
+ \node at (19,86) {$2\!\to\!1\!\to\!3$};
+ \foreach \v [count=\j from 0] in {待,正,正,中,中,中,待,待,负}{
+   \pgfmathsetmacro{\cellx}{58.6+18.4*mod(\j,3)+64*int(\j/3)}
+   \def\pending{待}
+   \ifx\v\pending
+      \fill[rulegray!10] (\cellx-8.5,78) rectangle ++(17,16);
+      \node[text=rulegray] at (\cellx,86) {待};
+   \else
+      \fill[jade!12] (\cellx-8.5,78) rectangle ++(17,16);
+      \node[text=jade] at (\cellx,86) {\v};
+   \fi
+ }
+ \node at (19,67) {$2\!\to\!3\!\to\!1$};
+ \foreach \v [count=\j from 0] in {待,待,正,中,中,中,待,负,负}{
+   \pgfmathsetmacro{\cellx}{58.6+18.4*mod(\j,3)+64*int(\j/3)}
+   \def\pending{待}
+   \ifx\v\pending
+      \fill[rulegray!10] (\cellx-8.5,59) rectangle ++(17,16);
+      \node[text=rulegray] at (\cellx,67) {待};
+   \else
+      \fill[jade!12] (\cellx-8.5,59) rectangle ++(17,16);
+      \node[text=jade] at (\cellx,67) {\v};
+   \fi
+ }
+ \node at (19,48) {$3\!\to\!1\!\to\!2$};
+ \foreach \v [count=\j from 0] in {待,正,正,待,待,中,负,负,负}{
+   \pgfmathsetmacro{\cellx}{58.6+18.4*mod(\j,3)+64*int(\j/3)}
+   \def\pending{待}
+   \ifx\v\pending
+      \fill[rulegray!10] (\cellx-8.5,40) rectangle ++(17,16);
+      \node[text=rulegray] at (\cellx,48) {待};
+   \else
+      \fill[jade!12] (\cellx-8.5,40) rectangle ++(17,16);
+      \node[text=jade] at (\cellx,48) {\v};
+   \fi
+ }
+ \node at (19,29) {$3\!\to\!2\!\to\!1$};
+ \foreach \v [count=\j from 0] in {待,待,正,待,中,中,负,负,负}{
+   \pgfmathsetmacro{\cellx}{58.6+18.4*mod(\j,3)+64*int(\j/3)}
+   \def\pending{待}
+   \ifx\v\pending
+      \fill[rulegray!10] (\cellx-8.5,21) rectangle ++(17,16);
+      \node[text=rulegray] at (\cellx,29) {待};
+   \else
+      \fill[jade!12] (\cellx-8.5,21) rectangle ++(17,16);
+      \node[text=jade] at (\cellx,29) {\v};
+   \fi
+ }
+ \node[minor,anchor=west] at (0,8) {待为尚未完成。正、中、负为实际带入的方向。};
+\end{tikzpicture}%
+}

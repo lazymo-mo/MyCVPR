@@ -1,0 +1,43 @@
+% 同源合成发言，每格的数值为清理尾静音后传给 recognize 的缓存长度。
+\resizebox{\textwidth}{!}{%
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{9}{10.6}\selectfont,
+ every node/.style={inner sep=0pt,text=ink,align=center},
+ head/.style={font=\sffamily\bfseries\fontsize{9.5}{11}\selectfont},
+ minor/.style={font=\sffamily\fontsize{8.6}{10}\selectfont,text=rulegray}]
+ \node[head,anchor=west] at (0,166) {（a）停顿长度与首次送入识别的内容};
+ \node[head,anchor=west] at (323,166) {（b）停顿约 1.30 秒的同源对照};
+ \foreach \x/\a in {24/停顿（秒）,84/固定 0.8 秒,149/自然停顿,214/耐心等待,279/手动收句}{
+  \node at (\x,143) {\a};
+ }
+ \foreach \gap/\h/\cnt/\y in {0.45/7.17/0/122,1.30/8.02/1/99,2.00/8.72/2/76,2.35/9.07/2/53,4.05/10.77/3/30}{
+   \node at (24,\y) {\gap};
+   \foreach \j [count=\k from 0] in {84,149,214,279}{
+    \ifnum\k<\cnt
+      \fill[rust!11] (\j-31,\y-10.5) rectangle (\j+31,\y+10.5);
+      \node[text=rust] at (\j,\y) {前句\;2.14};
+    \else
+      \fill[jade!10] (\j-31,\y-10.5) rectangle (\j+31,\y+10.5);
+      \node[text=jade] at (\j,\y) {完整\;\h};
+    \fi
+   }
+ }
+ \draw[ink!66,line width=.55pt] (1,87.8) rectangle (310.8,110.2);
+ \node[minor,anchor=west] at (1,6) {每行只改变收句方式。所有手动组均在样例播放完毕后结束采集。};
+ \draw[rulegray!28] (317,0)--(317,146);
+ \node[minor] at (414,143) {开头“明天就要上台答辩了”};
+ \draw[rulegray!78,-Latex] (414,133)--(414,119)--(368,119)--(368,109);
+ \draw[rulegray!78,-Latex] (414,119)--(458,119)--(458,109);
+ \node[text=rust] at (368,100) {固定 0.8 秒};
+ \node[text=jade] at (458,100) {自然停顿};
+ \node[minor] at (368,82) {2.720 秒收句};
+ \node[minor] at (458,82) {9.440 秒收句};
+ \draw[rust,-Latex] (368,72)--(368,61);
+ \draw[jade,-Latex] (458,72)--(458,61);
+ \node[text=rust] at (368,50) {遗漏后文};
+ \node[text=jade] at (458,50) {保留“怕忘词”};
+ \fill[rust!11] (328,10) rectangle (408,34);
+ \fill[jade!10] (418,10) rectangle (498,34);
+ \node[head,text=rust] at (368,22) {中性};
+ \node[head,text=jade] at (458,22) {偏负向};
+\end{tikzpicture}%
+}

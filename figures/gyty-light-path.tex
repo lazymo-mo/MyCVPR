@@ -1,35 +1,35 @@
 % !TEX root = ../SaliencyCN.tex
+% 两种转写是替代输入。声画均可用时才生成联合向量。
 \resizebox{\columnwidth}{!}{%
-\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.65}{10.6}\selectfont,
+\begin{tikzpicture}[x=1pt,y=1pt,font=\sffamily\fontsize{8.3}{10.6}\selectfont,
  every node/.style={text=ink,align=center,inner sep=0pt},
- box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=30pt},
+ box/.style={draw=ink!78,fill=ink!3,rounded corners=2pt,line width=.62pt,minimum height=29pt},
+ txt/.style={box,draw=rust!84,fill=rust!5},
  accent/.style={box,draw=jade,fill=jade!5},
- note/.style={text=rulegray,font=\sffamily\fontsize{8.2}{9.8}\selectfont},
- emph/.style={font=\sffamily\bfseries\fontsize{8.9}{10.5}\selectfont},
- link/.style={draw=ink,line join=round,line width=.73pt},
- arr/.style={link,-{Stealth[length=3.6pt,width=3.5pt]}},
- tip/.style={arr,draw=jade},
- metainput/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
- \node[box,minimum width=75pt] (a) at (37.5,199) {\textbf{声音序列}\\[1.5pt]$8\times 768$};
- \node[box,minimum width=75pt] (v) at (206.5,199) {\textbf{人脸序列}\\[1.5pt]$8\times 512$};
- \node[note] at (122,207) {两路时间均值};
- \node[accent,minimum width=69pt,minimum height=46pt] (fa) at (37.5,145) {逐窗加权\\[1.2pt]声音投影\\[1.2pt]$\mathbf f_a$};
- \node[box,minimum width=74pt,minimum height=46pt,draw=rulegray,fill=rulegray!10] (av) at (122,145) {对齐至 768 维\\[1.2pt]联合加权\\[1.2pt]$\mathbf f_{av}$};
- \node[accent,minimum width=69pt,minimum height=46pt] (fv) at (206.5,145) {逐帧加权\\[1.2pt]画面投影\\[1.2pt]$\mathbf f_v$};
- \draw[arr] (a)--(fa); \draw[arr] (v)--(fv);
- \draw[arr] (a.east)-|(105,168); \draw[arr] (v.west)-|(139,168);
- \node[box,minimum width=238pt,minimum height=29pt] (prompt) at (122,99)
-  {\textbf{按可用性装入提示序列}\\[2pt]联合向量\quad 声音\quad 人脸\quad 转写词元\quad 指令};
- \foreach \coord in {37.5,122,206.5} \draw[arr] (\coord,122)--(\coord,113.5);
- \node[accent,minimum width=146pt,minimum height=28pt] (q) at (76,57)
+ arr/.style={draw=ink,line join=round,line width=.7pt,-{Stealth[length=3.6pt,width=3.5pt]}},
+ guide/.style={arr,draw=rulegray,dash pattern=on 2.4pt off 1.6pt}]
+ \node[box,minimum width=71pt] (a) at (35.5,199) {\textbf{声音 HuBERT}\\[1pt]$8\times768$};
+ \node[box,minimum width=71pt] (v) at (134.5,199) {\textbf{人脸 CLIP}\\[1pt]$8\times512$};
+ \node[txt,minimum width=71pt] (x) at (212,199) {\textbf{文字来源择一}\\[1pt]参考或本机转写};
+ \node[accent,minimum width=51pt,minimum height=36pt] (fa) at (25.5,153) {逐窗加权\\声音投影\\$\mathbf f_a$};
+ \node[box,minimum width=55pt,minimum height=36pt,draw=rulegray,fill=rulegray!10] (av) at (85,153) {时间均值\\声画加权\\$\mathbf f_{av}$};
+ \node[accent,minimum width=51pt,minimum height=36pt] (fv) at (144.5,153) {逐帧加权\\人脸投影\\$\mathbf f_v$};
+ \node[txt,minimum width=71pt,minimum height=36pt] (words) at (212,153) {分词与嵌入\\[2pt]缺文本时跳过};
+ \foreach \xx in {25.5,65,105,144.5} \draw[arr] (\xx,184.5)--(\xx,171);
+ \draw[arr,draw=rust] (x)--(words);
+ \node[box,minimum width=247pt,minimum height=29pt] (prompt) at (123.75,107)
+  {\textbf{按可用性装入提示序列}\\[2pt]联合向量\quad 声音\quad 人脸\quad \textcolor{rust}{转写词元}\quad 指令及回答前缀};
+ \foreach \xx in {25.5,85,144.5} \draw[arr] (\xx,135)--(\xx,121.5);
+ \draw[arr,draw=rust] (212,135)--(212,121.5);
+ \node[accent,minimum width=163pt,minimum height=30pt] (q) at (82,63)
   {\textbf{Qwen3-0.6B}\\[1.5pt]最后位置的上下文 $\mathbf f_f$};
- \draw[arr] (76,84.5)--(q.north);
- \node[box,minimum width=63pt,minimum height=25pt,fill=white] (h) at (209.5,57) {H 读取\\[1pt]融合块};
- \draw[metainput] (q.east)--(h.west);
- \node[box,minimum width=146pt,minimum height=28pt] (vocab) at (76,14)
+ \draw[arr] (82,92.5)--(q.north);
+ \node[box,minimum width=70pt,minimum height=27pt,fill=white] (h) at (212,63) {H 读取\\融合特征};
+ \draw[guide] (q.east)--(h.west);
+ \node[box,minimum width=163pt,minimum height=30pt] (vocab) at (82,18)
   {词表分数 $\mathbf z$\\[1pt]合并同类词元，三类归一化};
- \node[accent,minimum width=63pt,minimum height=28pt] (L) at (209.5,14) {\textbf{L 分支}\\[1pt]$\mathbf p^L$};
+ \node[accent,minimum width=70pt,minimum height=30pt] (l) at (212,18) {\textbf{L 直接分类}\\[1pt]$\mathbf p^L$};
  \draw[arr] (q.south)--(vocab.north);
- \draw[tip] (vocab.east)--(L.west);
+ \draw[arr,draw=jade] (vocab.east)--(l.west);
 \end{tikzpicture}%
 }
