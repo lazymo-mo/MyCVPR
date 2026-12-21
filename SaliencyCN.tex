@@ -25,7 +25,11 @@
 \usepackage[unicode,bookmarksnumbered=true,breaklinks=true,colorlinks=true,linkcolor=ink,citecolor=jade,urlcolor=ink]{hyperref}
 \hypersetup{pdftitle={观颜听语——基于音视频多模态的情绪量化与自适应调节系统},
   pdfauthor={},pdfkeywords={Light-MER,多模态大模型,多模态情绪识别,情感极性,缺失模态,决策融合,自适应调节,人机交互}}
-\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{\setmainfont{TeX Gyre Termes}}
+% Linux 构建按文件指定字形，避免字体族名匹配到粗体作为正文字体。
+\IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \setmainfont{texgyretermes}[
+    Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
+    ItalicFont=*-italic, BoldItalicFont=*-bolditalic]}
 \setlength{\parindent}{2em}
 \setlength{\emergencystretch}{1em}
 \clubpenalty=10000
