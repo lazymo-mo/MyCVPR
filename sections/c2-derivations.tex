@@ -227,9 +227,9 @@ B 共提出 $10\,735$ 次改判。在中性复核前对全部提议独立计算 
  \Require 语段 $I$，输入条件 $d$，冻结模型与复核参数
  \Ensure 方向 $\hat y$，分数向量 $\mathbf s$，返回编号 $R$
  \State 按 $\mathcal A_d$ 读取 $I$，提取可用声画与文本特征
- \State 若轻量侧有证据，共享编码得到 $\mathbf p^L,\mathbf h,S_L$
- \State 按\nref{eq:head}求 $\mathbf p^H$，由教师求 $\mathbf p^T,S_T$
- \State 无证据的分支记为不可用，相应模态集合为空
+ \State 确定 $S_L,S_T$，初始将三路分数均置为不可用
+ \State 若 $S_L\ne\varnothing$，共享编码求 $\mathbf p^L,\mathbf h$，按\nref{eq:head}求 $\mathbf p^H$
+ \State 若 $S_T\ne\varnothing$，独立计算教师分数 $\mathbf p^T$
  \State $\mathcal E\gets(\mathbf p^L,\mathbf p^H,\mathbf p^T,S_L,S_T)$
  \State $(y_C,c,r)\gets$ 算法~\ref{alg:origC}$(\mathcal E,d)$
  \If{$r=\mathrm{R0}$}

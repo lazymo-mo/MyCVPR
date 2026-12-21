@@ -1,0 +1,71 @@
+% !TEX root = ../SaliencyCN.tex
+% 位于单栏附录末页。定位列与页码均从正文标签自动生成。
+\clearpage
+\begingroup
+\section{符号表与缩写索引}\label{app:symbols}
+\noindent 同一字母按所在环节解释。右侧列出正文定义的位置及论文页码，电子版可直接跳转。\par
+\smallskip
+\newcommand{\symgroup}[1]{\multicolumn{4}{@{}l}{\textcolor{jade}{\bfseries #1}}\\}
+\newcommand{\symloc}[2]{\hyperref[#2]{#1\ref*{#2}}&\pageref{#2}}
+\newcommand{\symeq}[1]{\symloc{式\,}{eq:#1}}
+\newcommand{\symsec}[1]{\symloc{\S\,}{sec:#1}}
+\newcommand{\symtab}[1]{\symloc{表\,}{tab:#1}}
+\centering
+\linespread{1.02}\small
+\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}P{96pt}Yrr@{}}
+\toprule
+\textbf{符号或缩写} & \textbf{含义与使用条件} & \textbf{定义} & \textbf{页码}\\
+\midrule
+\symgroup{一\quad 语段、模态与量化结果}
+$i,I_i,y_i,\hat y_i$ & 语段编号、时间区间、参考类别与预测类别。负、中、正记为 $-1,0,+1$。& \symsec{quant}\\
+$\mathcal M=\{a,v,x\}$ & 声音、画面与文本。缺失或暂缓的通道不参与方向比较。& \symeq{direction}\\
+$e_{im}$ & 通道 $m$ 的方向。首选类有效且分数领先次选类至少 $0.10$ 时给出明确方向。& \symeq{direction}\\
+$\mathcal E_i,\mathcal D_i,\kappa_i$ & 给出明确方向的通道集合、方向集合及分歧标记。$|\mathcal D_i|\ge 2$ 时 $\kappa_i=1$。& \symeq{conflict}\\
+$\mathbf s_i,s_i^\star$ & 界面显示的三类分数及最终类别的支持分数，不衡量主观困扰。& \symeq{support}\\
+$d,\mathcal A_d,S_L,S_T$ & 输入条件、允许的模态集合、轻量侧与教师侧实际取得的模态集合。& \symsec{c2input}\\
+$W,b_j$ & 音频窗长及第 $j$ 窗起点。$16$\,kHz 下 $W=32\,000$ 个采样点，合 2 秒。& \symeq{window}\\
+\midrule
+\symgroup{二\quad 三条分支与融合对照}
+L（Light-MER） & 主基线。冻结第二阶段模型，直接读取三个类别的标签词元分数。& \symsec{c2L}\\
+H，$W_H$ & H 用 L 的 $4\,100$ 维冻结特征作线性分类。权重 $W_H$ 和偏置共 $12\,303$ 个参数。& \symeq{head}\\
+T & 推理时的复合教师，结合 Qwen2.5-Omni-3B 表征与桌面特征。& \symsec{c2T}\\
+$\mathbf p^L,\mathbf p^H,\mathbf p^T$ & 按负、中、正排列的三分支分数向量。$p^L_k$ 为 L 对类别 $k$ 的分数。& \symeq{light}\\
+$b,J,D,\rho_b$ & T 的模态掩码、联合头、桌面头及联合头权重。文本、声音、画面位值为 1、2、4。& \symeq{teacher}\\
+LT，HT，LH & L 与 T、H 与 T、L 与 H 分别按类别等权平均分数。& \symeq{means}\\
+LHT & 先平均 L 和 H，再与 T 等权平均。L、H、T 的权重依次为 $1/4,1/4,1/2$。& \symeq{lightmix}\\
+\midrule
+\symgroup{三\quad 共识、风险估计与条件复核}
+B，$\ell_j,t,c$ & $\ell_j$ 为首选类。B 取 L、H、HT 的一致首选为候选 $c$，无共识时取初判 $t=\ell_T$。& \symeq{candidate}\\
+$a,b$ & H 支持候选的分差与 T 支持原类的分差。等权时须有 $a\ge b$，还需检查第三类。& \symeq{ht_weight}\\
+$\mathcal E$ & 当前决策证据，含三个分支的分数和 $S_L,S_T$。与通道集合 $\mathcal E_i$ 区分。& \symloc{算法\,}{alg:c2}\\
+$W,W_T,W_R$ & 风险回归的系数矩阵。两阶段分别估计教师项 $W_T$ 与冲突修正项 $W_R$。& \symeq{risk}\\
+$\pi_t,\pi_0,\pi_o$ & 参考类为极性初判 $t$、中性或相反极性 $o=-t$ 的估计条件概率。& \symeq{risk}\\
+C，$U_0,\theta$ & 原融合方案。对 B 的中性候选，综合收益 $U_0\le 0$ 且 $\pi_t>\theta$ 时保留初判。& \symeq{neutral}\\
+C2 & 在 C 上增加缺音频稳定性检查与负转正收益复核。任一适用检查未通过即保留 T。& \symloc{算法\,}{alg:c2}\\
+$A,\Gamma(c)$ & 缺音频时 $A=1$。候选 $c$ 在 LT 与 HT 中相对其余类的最小分差 $\Gamma(c)$ 须为正。& \symeq{stable}\\
+$g_A,g_F$ & 改判的预期命中增量与 Macro-F1 一阶收益系数。负转正要求两者均为正。& \symeq{cross}\\
+R0--R7 & R0 暂缓，R1 无新候选，R2--R5 否决改判，R6、R7 接受候选。& \symtab{returns}\\
+\midrule
+\symgroup{四\quad 用户确认、活动推荐与动态调整}
+$o,u,f,c,i$ & 识别摘要、自述、推荐依据、已确认标记和忽略标记。自述优先。& \symeq{moodbasis}\\
+$B,G,K$ & 声音休息、感官引导和任务拆解三类活动。& \symtab{defaultplan}\\
+$p,m,\hat a,a$ & 档案偏好、手动选择、系统建议与实际活动。手动选择优先于建议。& \symeq{priority}\\
+$Q,E_0,E_1,A,R$ & 准备、运行、暂停、复测和结果五个界面状态。& \symloc{图\,}{fig:regstates}\\
+$P,k,O,b$ & 步骤计划、从零开始的步骤下标、结果序列与单步结果（完成或跳过）。& \symeq{advance}\\
+$H,W,W'$ & 已处理步骤前缀、剔除与前缀重复内容后的候选序列及按剩余容量截断的序列。& \symeq{admissiblesteps}\\
+$r_j^{\rm pre},r_j^{\rm post},\Delta r_j$ & 第 $j$ 轮练习前后的困扰自评（0 至 10 分）及差值（后测减前测）。缺测记为 $\bot$。& \symeq{rating}\\
+\midrule
+\symgroup{五\quad 实验评价与语音处理}
+$R_k,F_k,\Acc$ & 类别 $k$ 的召回率、F1 分数与总体准确率。未判样本仍计入参考类总数。& \symeq{expmetrics}\\
+BA，Macro-F1 & 平衡准确率与宏平均 F1，分别对三类的召回率和 F1 取算术平均。& \symeq{expmetrics}\\
+$a,b,\overline{\Delta M}_{a,b}$ & 两个待比较的方法，以及指标 $M$ 在四种输入下的平均配对差（$a$ 减 $b$）。& \symeq{expdelta}\\
+G，A，$\mathrm B_{\neg L}$，$\mathrm D_q$ & 依次指固定中性保护、仅缺音频时用 HT、取消 L 一致约束、增加质量特征。& \symtab{lightall}\\
+F，F2R，F2，F2B & 缺文本对照，依次为双向复核、恢复极性、再补回中性和按批次分配中性名额。& \symtab{lightall}\\
+$(a,p)$ & 规则消融的两个开关，依次表示缺音频保护、负转正复核。1 为启用，0 为关闭。& \symtab{expfactor}\\
+ASR，VAD & 自动语音识别将语音转为文本，语音活动检测定位人声区间。& \symsec{englive}\\
+\bottomrule
+\end{tabularx}
+\par
+\endgroup
