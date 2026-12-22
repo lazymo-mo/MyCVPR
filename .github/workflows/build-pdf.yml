@@ -5,22 +5,49 @@ on:
     branches: [main]
   workflow_dispatch:
 
+permissions:
+  contents: read
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - name: Compile with XeLaTeX (latexmk)
         uses: xu-cheng/latex-action@v3
         with:
           root_file: SaliencyCN.tex
           latexmk_use_xelatex: true
-          args: -interaction=nonstopmode -file-line-error
+          args: -interaction=nonstopmode -file-line-error -halt-on-error
+
+      - uses: actions/setup-python@v6
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: tools/pdf/requirements.txt
+
+      - name: Embed missing Chinese font mappings
+        run: |
+          python -m pip install --only-binary=:all: -r tools/pdf/requirements.txt
+          python tools/pdf/embed_cjk.py SaliencyCN.pdf "$RUNNER_TEMP/publish/SaliencyCN.pdf" --log SaliencyCN.log
+
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: tools/pdf/package-lock.json
+
+      - name: Check every page offline with PDF.js
+        run: |
+          npm ci --prefix tools/pdf --ignore-scripts --no-audit --no-fund
+          node tools/pdf/check_offline.mjs SaliencyCN.pdf "$RUNNER_TEMP/publish/SaliencyCN.pdf"
 
       - name: Upload PDF
         uses: actions/upload-artifact@v4
         with:
           name: 观颜听语-PDF
-          path: SaliencyCN.pdf
+          path: ${{ runner.temp }}/publish/SaliencyCN.pdf
           if-no-files-found: error
