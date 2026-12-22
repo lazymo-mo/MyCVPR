@@ -25,8 +25,11 @@
 \usepackage[unicode,bookmarksnumbered=true,breaklinks=true,colorlinks=true,linkcolor=ink,citecolor=jade,urlcolor=ink]{hyperref}
 \hypersetup{pdftitle={观颜听语——基于音视频多模态的情绪量化与自适应调节系统},
   pdfauthor={},pdfkeywords={Light-MER,多模态大模型,多模态情绪识别,情感极性,缺失模态,决策融合,自适应调节,人机交互,用户反馈,支持性对话}}
+% 备用字体下微调测试记录的行距，使两幅通栏实测图与正文相邻。
+\newcommand{\verificationlayout}{}
 % Linux 构建按文件指定字形，避免字体族名匹配到粗体作为正文字体。
 \IfFontExistsTF{Times New Roman}{\setmainfont{Times New Roman}}{%
+  \renewcommand{\verificationlayout}{\linespread{1.19}\selectfont}%
   \setmainfont{texgyretermes}[
     Extension=.otf, UprightFont=*-regular, BoldFont=*-bold,
     ItalicFont=*-italic, BoldItalicFont=*-bolditalic]}
@@ -237,7 +240,7 @@ Gross 将情绪调节划分为识别、策略选择和实施等阶段\cite{gross
 本文把这一流程中的自适应决策分为活动推荐、计划修订和复测回应三个环节，分别给出选择优先级、已处理步骤的保留条件和暂停建议的触发条件。通过配对回放，区分用户纠正感受后仅改变系统建议与同时改变实际活动的情形，并检验仅依据一种反馈会遗漏哪些暂停提示。
 
 \keyterm{本文结构}
-第~\ref{sec:background}~节介绍应用需求与研究现状，第~\ref{sec:research}~节提出研究问题，第~\ref{sec:system}~节给出系统架构和情绪量化定义。第~\ref{sec:c2}~节推导 C2 的改判条件，第~\ref{sec:regulation}~节说明反馈如何改变推荐与练习，第~\ref{sec:experiments}~节报告识别对照、消融与调节机制实验。第~\ref{sec:engineering}、\ref{sec:testing}~节介绍工程实现与场景测试，第~\ref{sec:limits}、\ref{sec:conclusion}~节讨论局限并总结全文。符号表见\ref{app:symbols}（第~\pageref{app:symbols}~页）。
+第~\ref{sec:background}~节介绍应用需求与研究现状，第~\ref{sec:research}~节提出研究问题，第~\ref{sec:system}~节给出系统架构和情绪量化定义。第~\ref{sec:c2}~节推导 C2 的改判条件，第~\ref{sec:regulation}~节说明反馈如何改变推荐与练习，第~\ref{sec:experiments}~节报告识别对照、消融与调节机制实验。第~\ref{sec:engineering}、\ref{sec:testing}~节介绍工程实现与场景测试，其中第~\ref{sec:authorcase}~节报告作者本人出镜的实测结果，第~\ref{sec:limits}、\ref{sec:conclusion}~节讨论局限并总结全文。符号表见\ref{app:symbols}（第~\pageref{app:symbols}~页）。
 
 \begin{figure*}[t]
  \paperdiagram{architecture}
