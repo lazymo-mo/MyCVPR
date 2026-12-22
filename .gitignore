@@ -27,3 +27,7 @@ Thumbs.db
 .idea/
 .vscode/
 *.swp
+
+# 本地复验 GitHub 自动编译的 PDF
+/tools/pdf/node_modules/
+/tools/pdf/__pycache__/

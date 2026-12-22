@@ -1,0 +1,9 @@
+{
+  "name": "mycvpr-pdf-checks",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@napi-rs/canvas": "1.2.1",
+    "pdfjs-dist": "6.2.108"
+  }
+}

@@ -59,6 +59,23 @@ xelatex SaliencyCN.tex
 
 Linux 下若提示缺少中文字体，`ctex` 默认回退到 TeX Live 自带的 Fandol 字体，一般无需额外安装。
 
+### GitHub 自动编译与中文显示
+
+合并到 `main` 后，打开 **Actions → Build PDF**，从成功运行的 **Artifacts** 下载 **观颜听语-PDF**，解压后直接打开 `SaliencyCN.pdf`。也可以通过 **Run workflow** 选择分支试编译。历史构建保留当时的文件。
+
+部分 XeLaTeX 输出虽然嵌入了 Fandol 字体，仍需要阅读器提供外部字符映射。上传前，`tools/pdf/embed_cjk.py` 从本次实际嵌入的 Adobe-GB1 字体子集中读取字符编号，为缺少 `ToUnicode` 的字体补入映射，保留原有图文、书签与链接。已具有完整映射的文件原样复制。
+
+`tools/pdf/check_offline.mjs` 用 PDF.js 逐页比较两份文件。原始文件使用配套字符映射，待发布文件禁用外部映射和系统字体。若编译报告缺字，或离线文字、页面像素与原件不一致，工作流会停止上传。
+
+如需在本地复验，可在已编译出 `SaliencyCN.pdf` 和 `SaliencyCN.log` 的项目根目录用 Python 3.12 和 Node.js 24 运行以下命令。日常编辑和提交无需执行这些步骤。
+
+```bash
+python -m pip install -r tools/pdf/requirements.txt
+npm ci --prefix tools/pdf --ignore-scripts --no-audit --no-fund
+python tools/pdf/embed_cjk.py SaliencyCN.pdf publish/SaliencyCN.pdf --log SaliencyCN.log
+node tools/pdf/check_offline.mjs SaliencyCN.pdf publish/SaliencyCN.pdf
+```
+
 ---
 
 ## 协作修改流程
