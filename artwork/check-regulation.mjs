@@ -68,12 +68,22 @@ function checkChoices() {
   const options = [null,...methods];
   const changes = options.map(() => options.map(() => 0));
   const source = {manual:0,profile:0,default:0};
+  // 在原 256 组结果内配对。每对均固定档案偏好和刷新建议后的手选。
+  const negative = new Map();
+  const reports = [];
+  const presets = new Set(keys.flat());
   for (const [basis,def] of inputs) for (const [i,p] of options.entries()) {
     const profile = {activity:p ?? 'auto'};
-    assert.equal(suggested(basis,profile).activity,p ?? def);
+    const advice = suggested(basis,profile).activity;
+    assert.equal(advice,p ?? def);
     for (const [j,m] of options.entries()) {
       const actual = newPractice(basis,profile,null,m).record.activity;
       assert.equal(actual,m ?? p ?? def);
+      if (basis.packet?.combined==='negative') {
+        const setting = i*options.length+j;
+        if (!basis.personal) negative.set(setting,{advice,actual});
+        else if (presets.has(basis.personal.key)) reports.push({setting,advice,actual});
+      }
       source[m ? 'manual' : p ? 'profile' : 'default']++;
       if (!p && !m) { changes[i][j] = null; continue; }
       // 只移除当前生效的最高优先项，其余条件保持不变。
@@ -82,7 +92,17 @@ function checkChoices() {
       if (actual !== reduced) changes[i][j]++;
     }
   }
-  return {inputs:inputs.length,source,changes};
+  assert.equal(negative.size,options.length**2);
+  assert.equal(reports.length,presets.size*negative.size);
+  const paired = {unchanged:0,adviceOnly:0,activityOnly:0,both:0};
+  for (const {setting,advice,actual} of reports) {
+    const initial = negative.get(setting);
+    const sameAdvice = advice===initial.advice;
+    const sameActivity = actual===initial.actual;
+    if (sameAdvice) paired[sameActivity ? 'unchanged' : 'activityOnly']++;
+    else paired[sameActivity ? 'adviceOnly' : 'both']++;
+  }
+  return {inputs:inputs.length,source,changes,paired};
 }
 
 // 仅替换页面控件和持久化接口，调用实际的开始、结束、评分与反馈提交逻辑。

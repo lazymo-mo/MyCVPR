@@ -26,7 +26,7 @@ def speech(s):
     a.txt(118,98,'耐心等待    2.8 秒阈值，保留完整发言',7.05,TD,bold=True)
 
 
-@figure(2,'mean-pair',127)
+@figure(3,'mean-pair',127)
 def mean(s):
     a=s.panel()
     a.title('正向分数与负向分数之差')
@@ -52,7 +52,7 @@ def mean(s):
     a.txt(118,114.5,'两组的 HT 分数均为  (0.300, 0.125, 0.575)',7.1)
 
 
-@figure(4,'protocol',147)
+@figure(5,'protocol',147)
 def protocol(s):
     a,b=s.row(widths=[99,125.25],gap=12)
     a.label('同片输入组合')
@@ -81,7 +81,7 @@ def protocol(s):
         p.txt(p.w/2,137,bottom,6.8)
 
 
-@figure(5,'route',150)
+@figure(6,'route',150)
 def route(s):
     a,b=s.row(gap=14,h=116)
     a.label('Light-MER 增强研究')
@@ -139,7 +139,7 @@ def icon(a,x,y,kind,c):
             a.arrow(list(zip(x+8*np.cos(angles),y+8*np.sin(angles)))[:-7]+[(x+8*np.cos(angles[-1]),y+8*np.sin(angles[-1]))],c,.86,head=3)
 
 
-@figure(6,'architecture',186,True)
+@figure(7,'architecture',186,True)
 def architecture(s):
     a,b=s.column(gap=24,heights=[73,89])
     a.label('语段采集与情绪量化','本机处理')
@@ -176,7 +176,7 @@ def architecture(s):
         b.to(x,77,x,71,T,.63,DASH,2.65)
 
 
-@figure(7,'pause-replay',149)
+@figure(8,'pause-replay',149)
 def pause(s):
     a=s.panel()
     a.title('首段人声','首段结束后的时间（秒）')
@@ -199,7 +199,7 @@ def pause(s):
         a.left(x0+14,137,tag,6.85)
 
 
-@figure(8,'agreement',105)
+@figure(9,'agreement',105)
 def directions(s):
     a=s.panel()
     for x,t in zip([20,60,100,156,213],['声音','画面','文字','明确方向','分歧标记']): a.txt(x,8,t,7.05,bold=True)
@@ -218,7 +218,7 @@ def directions(s):
         a.txt(213,y,'有   1' if i>=2 else '无   0',7,RD if i>=2 else TD,bold=True)
 
 
-@figure(9,'transfer',137)
+@figure(10,'transfer',137)
 def transfer(s):
     a=s.panel()
     a.left(2,8,'本机处理',7.7,bold=True)
@@ -239,7 +239,7 @@ def transfer(s):
     a.arrow([(203,95),(203,120),(149,120)],GRAY,.67,DASH)
 
 
-@figure(10,'feedback',102)
+@figure(2,'feedback',102)
 def feedback(s):
     a=s.panel()
     for x,t in zip([66,136,206],['带入识别','纠正感受','改选练习']):

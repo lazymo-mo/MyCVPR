@@ -15,7 +15,8 @@
       [11,0,16,16],
       [8,16,0,16],
       [13,16,16,0]
-    ]
+    ],
+    "paired": {"unchanged":136,"adviceOnly":18,"activityOnly":0,"both":6}
   },
   "review": {
     "outcomes": {"skip":12,"pause":297,"helpful":77,"alternative":154},

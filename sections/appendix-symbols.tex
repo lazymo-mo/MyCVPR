@@ -13,7 +13,7 @@
 \centering
 \linespread{1.02}\small
 \setlength{\tabcolsep}{3pt}
-\renewcommand{\arraystretch}{1.15}
+\renewcommand{\arraystretch}{1.10}
 \begin{tabularx}{\textwidth}{@{}P{96pt}Yrr@{}}
 \toprule
 \textbf{符号或缩写} & \textbf{含义与使用条件} & \textbf{定义} & \textbf{页码}\\
@@ -56,6 +56,8 @@ $Q,E_0,E_1,A,R$ & 准备、运行、暂停、复测和结果五个界面状态�
 $P,k,O,b$ & 步骤计划、从零开始的步骤下标、结果序列与单步结果（完成或跳过）。& \symeq{advance}\\
 $H,W,W'$ & 已处理步骤前缀、剔除与前缀重复内容后的候选序列及按剩余容量截断的序列。& \symeq{admissiblesteps}\\
 $r_j^{\rm pre},r_j^{\rm post},\Delta r_j$ & 第 $j$ 轮练习前后的困扰自评（0 至 10 分）及差值（后测减前测）。缺测记为 $\bot$。& \symeq{rating}\\
+$h,s,J$ & 练习体验、跳过复测标记与结算条件。未跳过时须提交后测评分和体验。& \symeq{reviewgate}\\
+$D,P_{\rm stop}$ & 困扰上升标记与优先暂停标记。评分上升或本人报告更不舒服时建议暂停。& \symeq{reviewpause}\\
 \midrule
 \symgroup{五\quad 实验评价与语音处理}
 $R_k,F_k,\Acc$ & 类别 $k$ 的召回率、F1 分数与总体准确率。未判样本仍计入参考类总数。& \symeq{expmetrics}\\
