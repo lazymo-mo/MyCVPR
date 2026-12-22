@@ -5,7 +5,7 @@ from art import *
 DATA = json.loads(Path(__file__).with_name('measurements.json').read_text(encoding='utf8'))
 
 
-@figure(45,'desktop',208,True)
+@figure(51,'desktop',208,True)
 def desktop(s):
     a=s.panel()
     a.title('Windows 本机的采集、推理与交互','演示回放读取已有结果，跳过推理进程')
@@ -46,7 +46,7 @@ def desktop(s):
     a.txt(357.5,200,'回复',6.7,GRAY)
 
 
-@figure(47,'turns',219,True)
+@figure(53,'turns',219,True)
 def turns(s):
     a=s.panel()
     for y,height,fc in [(24,78,WASH),(105,64,tint(T,.075)),(172,45,tint(R,.078))]:
@@ -72,7 +72,7 @@ def turns(s):
     a.txt(383,203,'可直接自述',6.9,GRAY)
 
 
-@figure(48,'order-check',161)
+@figure(54,'order-check',161)
 def order_check(s):
     a=s.panel()
     a.left(1,8,'返回顺序',7.15,bold=True)
@@ -80,7 +80,7 @@ def order_check(s):
     for j,x in enumerate([75,140,205]):
         a.txt(x,8,f'选第 {j+1} 句',7.1,bold=True)
         for t in range(3): a.txt(x+18.7*(t-1),23,t+1,6.6,GRAY)
-    outcomes=DATA['48'][0][1:]
+    outcomes=DATA['54'][0][1:]
     assert len(outcomes)==54
     for i,order in enumerate(permutations([1,2,3])):
         y=39+19*i
@@ -95,12 +95,12 @@ def order_check(s):
     a.left(1,153,'待表示尚未完成。正、中、负为实际带入的方向。',6.65,GRAY)
 
 
-@figure(49,'video-frames',313,True)
+@figure(55,'video-frames',313,True)
 def video_frames(s):
     a,b=s.row(widths=[185,300],gap=10)
     a.label('原片与取帧时刻')
     b.label('L、H 共用的人脸输入','按时间从左到右排列')
-    frames=DATA['49']
+    frames=DATA['55']
     for i,topic in enumerate(['双人对话','立式话筒前发言','手持话筒发言']):
         source,stamp=frames[i]
         y=20+i*98
@@ -115,7 +115,7 @@ def video_frames(s):
             b.txt(x+33.75,y+86,f'{ts:.2f} s',6.95,TD if ts==stamp else GRAY,bold=ts==stamp)
 
 
-@figure(50,'video-decisions',332,True)
+@figure(56,'video-decisions',332,True)
 def decisions(s):
     h=308
     for p,key,title,out in zip(s.row(gap=2),['b','d'],['样本 B','样本 D'],
@@ -124,7 +124,7 @@ def decisions(s):
         p.photo(0,19,p.w,h,'gyty-ui-trace-'+key+'.png')
 
 
-@figure(51,'video-times',166,True)
+@figure(57,'video-times',166,True)
 def video_times(s):
     a=s.panel()
     a.txt(234,8,'累计至指定时刻（秒）',7.55,bold=True)
@@ -134,7 +134,7 @@ def video_times(s):
     for j in range(6): a.txt(105+j*51.5,29,f'{1.25*(j+1):.2f}',6.95,GRAY)
     a.seg(1,39,494,39,LIGHT,.6)
     a.seg(389,22,389,163,LIGHT,.6)
-    checks=DATA['51']
+    checks=DATA['57']
     actual=checks[6:]
     assert len(actual)==34
     for i,(tag,secs,n) in enumerate(checks[:6]):
@@ -152,14 +152,14 @@ def video_times(s):
             a.txt(x,y,f'{no} → {yes}',7,TD if diff else GRAY,bold=bool(diff))
 
 
-@figure(52,'endpoints',168,True)
+@figure(58,'endpoints',168,True)
 def endpoints(s):
     a,b=s.row(widths=[300,178],gap=17)
     a.label('停顿与首次送入识别的内容','缓存时长（秒）')
     b.label('停顿 1.30 秒的同源对照')
     for x,t in zip([20,77,140,203,266],['停顿（秒）','固定 0.8 秒','自然停顿','耐心等待','手动收句']):
         a.txt(x,29,t,6.85,GRAY)
-    rows=DATA['52']
+    rows=DATA['58']
     assert len(rows)==20
     for i in range(5):
         y=49+21.4*i
@@ -185,7 +185,7 @@ def endpoints(s):
         b.node(x-40,131,80,23,out,mode='loss' if col==RD else 'on',heavy=True)
 
 
-@figure(53,'local-runtime',163)
+@figure(59,'local-runtime',163)
 def runtime(s):
     a=s.panel()
     a.title('处理时间（毫秒）')
@@ -202,7 +202,7 @@ def runtime(s):
         a.seg(x(v),130,x(v),133,GRAY,.55)
         a.txt(x(v),140,v,6.6,GRAY)
     a.txt(127,155,'常驻后的测量轮次',6.85)
-    full,partial=[row[1:] for row in DATA['53']]
+    full,partial=[row[1:] for row in DATA['59']]
     assert len(full)==len(partial)==30 and all(i>j for i,j in zip(full,partial))
     for lab,values,c,m,cy in [('整句',full,T,'o',63),('前句',partial,EDGE,'s',82)]:
         median=np.median(values)
@@ -212,7 +212,7 @@ def runtime(s):
         a.left(31,cy,f'{lab}中位数  {median:.0f}     第 95 百分位  {tail:.0f}',6.9,TD if c==T else INK)
 
 
-@figure(54,'tradeoff',219)
+@figure(60,'tradeoff',219)
 def tradeoff(s):
     a,b=s.column(gap=12,y=19)
     overlay=s.layer()
@@ -224,7 +224,7 @@ def tradeoff(s):
     for i,(p,title,k) in enumerate([(a,'历史五套',20),(b,'EmotionTalk 复测',4)]):
         p.label(title,f'{k} 组')
         for j,(name,nums) in enumerate(zip(['对 L   准确率','对 L   Macro-F1','对 C   准确率','对 C   Macro-F1'],groups[i*4:i*4+4])):
-            assert sum(nums)==k and [v for v in nums if v]==DATA['54'][4*i+j][1:]
+            assert sum(nums)==k and [v for v in nums if v]==DATA['60'][4*i+j][1:]
             y=25+j*19.8
             p.left(1.6,y,name,6.85)
             u=64
