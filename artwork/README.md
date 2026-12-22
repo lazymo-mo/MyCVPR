@@ -11,7 +11,7 @@
 .\artwork\.venv\Scripts\python.exe artwork/draw.py 11 22 --publish
 ```
 
-省略图号即可重绘全部 51 幅。默认输出到项目旁的 `figure-review`，可用 `--out 路径` 指定其他位置。检查 `单图` 中的 PDF 和 `预览` 中的 PNG。仅当本次所有图件均通过检查，`--publish` 才会将它们复制到项目的 `figures` 目录。这个选项只更新本地文件。之后按平时的方式在 VS Code 里重新编译。
+省略图号即可重绘全部 56 幅。默认输出到项目旁的 `figure-review`，可用 `--out 路径` 指定其他位置。检查 `单图` 中的 PDF 和 `预览` 中的 PNG。仅当本次所有图件均通过检查，`--publish` 才会将它们复制到项目的 `figures` 目录。这个选项只更新本地文件。之后按平时的方式在 VS Code 里重新编译。
 
 例如，图 11 由 `methods.py` 中的 `@figure(11,'c2-modules',221,True)` 注册，对应 `figures/gyty-c2-modules.pdf`。若要调整用词，请同时核对引用处的图注。可用矢量编辑器直接打开 SVG，在 `panel-a`、`panel-b` 等分组中编辑文字和线条。若希望下次重绘仍保留修改，请同步更新 Python 源码。
 
@@ -21,16 +21,56 @@
 | --- | --- | --- |
 | `overview.py` | 1、2、4–10 | 发言边界、研究设计、系统架构、分歧与反馈 |
 | `methods.py` | 11–24 | Light-MER、L/H/T 读出、共识、条件复核、收益边界 |
-| `regulation.py` | 26–32 | 推荐、纠正、练习状态、局部修订与复测 |
-| `results.py` | 33–44 | 类别构成、算法对照、转写、消融、样本与适用条件 |
-| `systems.py` | 45、47–54 | 桌面端、异步事件、视频回放、处理时延与局限 |
+| `regulation.py` | 26、27、29–33 | 推荐、纠正、练习状态、局部修订与复测 |
+| `support.py` | 28、46、47、49、50 | ECD-3 分层、活动改选、桌面练习与反馈对照、复测判据消融 |
+| `results.py` | 34–45 | 类别构成、算法对照、转写、消融、样本与适用条件 |
+| `systems.py` | 51、53–60 | 桌面端、异步事件、视频回放、处理时延与局限 |
 | `art.py` | 通用 | 尺寸、字体、颜色、绘图元素、导出与检查 |
-| `measurements.json` | 34–43、48、49、51–54 | 从已有核对记录整理的图表行，按论文显示精度保留 |
+| `measurements.json` | 35–44、54、55、57–60 | 从已有核对记录整理的图表行，按论文显示精度保留 |
+| `ecd3-counts.json`、`regulation-data.json` | 28、46、50 | 语料筛选计数、受控请求与调节机制回放结果 |
+| `capture-practice.py` | 47–49 | 以同一个 C2 构造摘要驱动本机调节页，采集桌面截图 |
 | `draw.py` | 入口 | 选择图号、检查绘图源码、导出和更新本地图件 |
 
-图 3、25、46、55–62 沿用独立截图，尺寸和显示范围由 LaTeX 控制。图 27、31、49、50 中嵌入的截图、原片和原有的人脸裁剪来自 `figures/` 与 `figures/video/`。按比例放置，原文件不会被改写。
+图 3、25、48、52、61–68 使用独立截图，尺寸和显示范围由 LaTeX 控制。图 27、32、47、49、55、56 中嵌入的截图、原片和原有的人脸裁剪来自 `figures/`、`figures/practice/` 与 `figures/video/`。按比例放置，原文件不会被改写。
 
-`measurements.json` 的键是图号，各行第一列是分组或行索引，其余列由相应图函数解包。构造案例、解析边界、计数示例和示意信号写在对应的函数中。图 34、37 等使用舍入前计算的差值，直接对显示到两位小数的得分相减可能相差 0.01 个百分点。图 38 的差值为本机转写减参考转写，只有完整和缺画面两种条件替换了文字。图 40 与图 41 分别表示缺失减完整、C2 减原 C。重新绘图不会重新训练模型或进行推理。
+`measurements.json` 的键是图号，各行第一列是分组或行索引，其余列由相应图函数解包。构造案例、解析边界、计数示例和示意信号写在对应的函数中。图 35、38 等使用舍入前计算的差值，直接对显示到两位小数的得分相减可能相差 0.01 个百分点。图 39 的差值为本机转写减参考转写，只有完整和缺画面两种条件替换了文字。图 41 与图 42 分别表示缺失减完整、C2 减原 C。重新绘图不会重新训练模型或进行推理。
+
+## 重现第 6.5 节桌面截图
+
+以下命令在论文仓库根目录运行。`$python` 应指向安装了观颜听语依赖的 Python 解释器。桌面端与图形排版使用各自的环境。本机复验使用 Windows 11、Python 3.12.6、PySide6 6.8.3，程序版本与下节相同。
+
+```powershell
+$python = '..\人工智能\.venv\Scripts\python.exe'
+& $python -B artwork/capture-practice.py --project '..\观颜听语' --out '../figure-review/practice'
+```
+
+脚本直接启动桌面项目的 Qt 调节页，在内存中创建空档案，关闭页面音频输出，使用本地引导。先用第 4 节的构造分数复算 R4，随后分别确认偏负向、改报紧张、改报紧张后手选任务拆解。最后一条路径按表 25 走三遍，对照后测 4 分且有帮助、4 分但更不舒服、7 分且有帮助。合计五次独立运行，任务拆解的第一条路径同时用于图 47、48 和 49。分数、操作和发言均由脚本给定，未调用在线模型。
+
+输出中每个局部截图均有对应的 `-full.png` 整页和所在会话的 JSON 校验记录。核对界面状态后，图 48 取 `task-assess.png`，在论文中保存为 `figures/gyty-practice-assess.png`。其余 13 个局部截图同名存放在 `figures/practice/` 下。图 47 使用练习的 `-ready`、`-active` 和暂停对话，图 49 使用实际的 `-scores` 与 `-reply`。计时进度和整页中的时间戳会随运行改变。无需替换素材即可直接执行 `artwork/draw.py 47 49` 检查排版。
+
+## 复核调节实验与语料统计
+
+第 6.5 节的程序回放使用 Node.js 24 和[观颜听语本机集成版](https://github.com/dianxingaoshou/GuanYanTingYu/tree/a71034576070b0a5ceafca6d05232eb422c8271a)。在论文根目录运行下列命令。默认程序目录为论文仓库旁的 `观颜听语`，也可在 `--verify` 前传入程序根目录。
+
+```powershell
+node artwork/check-regulation.mjs --verify
+```
+
+脚本创建临时回环网关，拦截模型请求并返回固定内容。它核对六份请求中列出的策略与示范，遍历 256 组推荐输入，撤去生效的手选或档案偏好后再创建会话。矩阵的行是档案偏好，列是手选，顺序均为未指定、声音休息、感官引导、任务拆解。未指定两项时没有可撤去的设置，记为空值。表 25 从第 5 节的构造摘要开始，核对纠正、改选、调整、暂停、跳过、结算和重选各步的会话状态与版本号。复测回放用简化控件调用调节页的实际函数，比较 540 组输入对应的记录和提示，并将未跳过的 528 组按两项暂停判据交叉计数。去掉 `--verify` 可直接查看汇总。脚本不连接外部服务，不读取用户档案。论文中的一对真实 DeepSeek 回复来自 2026 年 12 月 18 日的虚构发言联测，未计入六份受控请求。
+
+第 8 节的程序测试按测试运行器的用例数统计。下列第一条命令选取 21 项（7、9、5 项），前两组也在附录的 39 项中。第二条运行完整的 85 项，已包含这两个子集。两条命令均从论文根目录运行，默认两个仓库相邻。
+
+```powershell
+node --test ../观颜听语/regulation/tests/c2-integration.test.js ../观颜听语/regulation/tests/checkin.test.js ../观颜听语/regulation/tests/support-guide.test.js
+node --test "../观颜听语/regulation/tests/*.test.js"
+```
+
+图 28 的逐级排除条件依据[上游筛选脚本](https://github.com/li-111111/emotion-regulation-studio/blob/deac0fdc3a5dc4855098f31f7cea58b50f676b93/tools/screen-support.mjs)。本仓库只保留汇总计数。可将 [Wang 等的论文](https://www.jmir.org/2026/1/e95603/)公开的 Multimedia Appendix 9 保存在仓库外，向下列命令传入 ZIP 或其中 JSON 的路径。脚本核对原文件 SHA-256 并复算九组计数，不打印对话、人员标识或抽查原句。27 组问答的人工核读与 13 类策略的编写归属上游[资料筛选记录](https://github.com/li-111111/emotion-regulation-studio/blob/deac0fdc3a5dc4855098f31f7cea58b50f676b93/reports/support-materials.md)。
+
+```powershell
+python artwork/check-ecd3.py '../jmir_v28i1e95603_app9.zip'
+.\artwork\.venv\Scripts\python.exe artwork/draw.py 28 46 47
+```
 
 ## 绘图环境与检查
 

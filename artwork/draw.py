@@ -11,7 +11,7 @@ import sys
 import tempfile
 
 HERE = Path(__file__).resolve().parent
-MODULES = ('overview', 'methods', 'regulation', 'results', 'systems')
+MODULES = ('overview', 'methods', 'regulation', 'results', 'systems', 'support')
 REQUIRED = ('validate_figure', 'audit_panel_alignment', 'audit_pdf_text',
             'audit_figure_collisions', 'audit_svg_schematic')
 

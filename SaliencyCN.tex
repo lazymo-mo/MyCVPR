@@ -74,7 +74,7 @@
 \maketitle
 
 \begin{abstract}
-语音停顿、转写误差与模态缺失会改变情绪识别的依据。本文以冻结的 Light-MER 直接读出（L）为主基线，复用其表征训练线性分类头（H），并引入结合 Qwen2.5-Omni-3B 表征与桌面特征的复合教师（T）。系统以 T 为初判，将 H 与 T 的分数等权平均得到 HT。仅当 L、H 和 HT 支持同一新类别时才提出改判。原融合方案 C 复核转向中性的候选，C2 进一步检验缺音频时的候选稳定性与负转正的预期收益。五套历史数据的既有评测结果曾用于选择 C，故 $7\,247$ 条记录的回放仅作内部比较。将 L 与 T 的等权融合记为 LT。按数据集和四种输入条件等权平均，L、LT 和 C2 的准确率分别为 54.36\%、64.09\%、69.44\%，Macro-F1 分别为 50.28\%、57.25\%、59.86\%。C2 相对 L 的准确率增幅在缺文本时为 31.86 个百分点，在完整输入时为 4.92 个百分点。相对 C，C2 的准确率在历史回放中下降 0.32 个百分点，在 EmotionTalk 探索性复测中提高 1.55 个百分点。复测从首测的 $1\,929$ 段中抽取 500 段，负向占 83.20\%。在四种输入的 $2\,000$ 个评测位置上，C2 比 L 净增 555 次命中，但中性召回率下降 60.17 个百分点。桌面端测试表明，用户反馈可改变推荐活动和后续练习步骤。练习对用户感受的影响仍需对照研究验证。
+语音停顿、转写误差与模态缺失会改变情绪识别的依据。本文以冻结的 Light-MER 直接读出（L）为主基线，复用其表征训练线性分类头（H），并引入结合 Qwen2.5-Omni-3B 表征与桌面特征的复合教师（T）。系统以 T 为初判，将 H 与 T 的分数等权平均得到 HT。仅当 L、H 和 HT 支持同一新类别时才提出改判。原融合方案 C 复核转向中性的候选，C2 进一步检验缺音频时的候选稳定性与负转正的预期收益。五套历史数据的既有评测结果曾用于选择 C，故 $7\,247$ 条记录的回放仅作内部比较。将 L 与 T 的等权融合记为 LT。按数据集和四种输入条件等权平均，L、LT 和 C2 的准确率分别为 54.36\%、64.09\%、69.44\%，Macro-F1 分别为 50.28\%、57.25\%、59.86\%。C2 相对 L 的准确率增幅在缺文本时为 31.86 个百分点，在完整输入时为 4.92 个百分点。相对 C，C2 的准确率在历史回放中下降 0.32 个百分点，在 EmotionTalk 探索性复测中提高 1.55 个百分点。复测从首测的 $1\,929$ 段中抽取 500 段，负向占 83.20\%。在四种输入的 $2\,000$ 个评测位置上，C2 比 L 净增 555 次命中，但中性召回率下降 60.17 个百分点。调节端对 256 组推荐输入与 540 组复测输入的处理均符合预设规则。练习能否改善用户感受仍需对照研究验证。
 \end{abstract}
 {\small\noindent\textbf{关键词}\quad Light-MER、多模态大模型、多模态情绪识别、情感极性、缺失模态、决策融合、自适应调节、人机交互\par}
 
@@ -158,7 +158,7 @@ Gross 将情绪调节划分为识别、策略选择和实施等阶段\cite{gross
  \addlinespace[2pt]
  信息缺失与\newline 冲突处理 & 缺少模态或换用转写时，哪些判断改变？ & 配对回放、混淆矩阵与规则消融 \\
  \addlinespace[2pt]
- 自适应调节 & 纠正感受与改选活动分别改变什么？ & 推荐依据、练习进度与前后自评记录 \\
+ 自适应调节 & 偏好、改选与复测反馈如何改变决策？ & 提示内容、活动对照与复测分支回放 \\
  \addlinespace[2pt]
  桌面端\newline 实时交互 & 结果延迟或授权改变后，摘要仍对应所选发言吗？ & 发言标识、授权状态与实际传递内容 \\
  \bottomrule
@@ -210,7 +210,7 @@ Gross 将情绪调节划分为识别、策略选择和实施等阶段\cite{gross
 复用“缓一步”的活动计划、声音播放及自评组件\cite{regstudio}，将识别摘要、聊天指令与面板操作关联至同一会话。用户可改选活动、调整步骤、细化任务或提前复测。
 
 \keyterm{本文结构}
-第~\ref{sec:background}~节介绍应用需求与研究现状，第~\ref{sec:research}~节提出研究问题，第~\ref{sec:system}~节给出系统架构和情绪量化定义。第~\ref{sec:c2}~节推导 C2 的改判条件，第~\ref{sec:regulation}~节说明反馈如何改变推荐与练习，第~\ref{sec:experiments}~节报告识别对照与消融实验。第~\ref{sec:engineering}、\ref{sec:testing}~节介绍工程实现与场景测试，第~\ref{sec:limits}、\ref{sec:conclusion}~节讨论局限并总结全文。符号表见\ref{app:symbols}（第~\pageref{app:symbols}~页）。
+第~\ref{sec:background}~节介绍应用需求与研究现状，第~\ref{sec:research}~节提出研究问题，第~\ref{sec:system}~节给出系统架构和情绪量化定义。第~\ref{sec:c2}~节推导 C2 的改判条件，第~\ref{sec:regulation}~节说明反馈如何改变推荐与练习，第~\ref{sec:experiments}~节报告识别对照、消融与调节机制实验。第~\ref{sec:engineering}、\ref{sec:testing}~节介绍工程实现与场景测试，第~\ref{sec:limits}、\ref{sec:conclusion}~节讨论局限并总结全文。符号表见\ref{app:symbols}（第~\pageref{app:symbols}~页）。
 
 \begin{figure*}[t]
  \paperdiagram{architecture}
@@ -347,7 +347,8 @@ Gross 将情绪调节划分为识别、策略选择和实施等阶段\cite{gross
 \input{sections/discussion}
 
 \flushcolsend\clearpage\raggedcolsend
-{\linespread{0.97}\small
+{\linespread{1.0}\small\fontsize{8.5}{9.8}\selectfont
+\apptocmd{\thebibliography}{\setlength{\itemsep}{1pt}\setlength{\parsep}{0pt}}{}{}
 \urlstyle{same}
 \pdfbookmark[1]{参考文献}{gyty-references}
 \bibliographystyle{ieee}

@@ -44,7 +44,7 @@ def correction(s):
     c.txt(247.5,110,'更新感受\n重新计算推荐',6.85,GRAY,leading=12)
 
 
-@figure(28,'reg-choice',137)
+@figure(29,'reg-choice',137)
 def choice(s):
     a=s.panel()
     a.title('本次选择 m','档案偏好 p')
@@ -62,7 +62,7 @@ def choice(s):
     a.left(2,127,'默认 B。框内为档案偏好声音休息、本次改选任务拆解。',6.85,GRAY)
 
 
-@figure(29,'reg-states',172,True)
+@figure(30,'reg-states',172,True)
 def states(s):
     a=s.panel()
     a.node(3,61,78,52,'准备 Q','核对感受、改选\n前测可留空','open',heavy=True,lead=11)
@@ -94,7 +94,7 @@ def states(s):
     a.arrow([(181,156),(42,156),(42,113)],GRAY,.68,DASH)
 
 
-@figure(30,'reg-clock',168)
+@figure(31,'reg-clock',168)
 def clock(s):
     a=s.panel()
     a.title('有效用时 e(t)（秒）','预留 60 秒')
@@ -121,7 +121,7 @@ def clock(s):
     a.right(234,157,'开始后经过的时间 t（秒）',6.9)
 
 
-@figure(31,'reg-revision',179,True)
+@figure(32,'reg-revision',179,True)
 def revision(s):
     a,b=s.row(gap=21)
     a.label('局部修订','任务拆解 · 第 2 步')
@@ -146,7 +146,7 @@ def revision(s):
         b.photo(42,y,193,ht,'gyty-reg-step-'+f+'.png')
 
 
-@figure(32,'reg-review',201,True)
+@figure(33,'reg-review',201,True)
 def review(s):
     a,b=s.row(gap=16,widths=[212,267])
     a.label('两次自评均已填写')

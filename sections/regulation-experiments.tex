@@ -1,0 +1,125 @@
+% !TEX root = ../SaliencyCN.tex
+% 规则核对见 artwork/check-regulation.mjs，桌面截图见 artwork/capture-practice.py。联网对照为 2026-12-18 的虚构发言联测。
+\subsection{自适应情绪调节实验与结果分析}\label{sec:regexperiments}
+
+同一语段可以有参考极性，却没有唯一合适的回应。我们固定发言或感受，分别改变偏好、活动与反馈。除一组联网对照外，本节均在本机回放，计数单位为输入组合，未招募参与者。
+
+\subsubsection{回应偏好对提示内容的影响}\label{sec:guidecheck}
+
+\keyterm{固定文本，改变分享设置}
+将个人会话的当前感受设为“紧张”，清空历史，固定发言为“小观，今天答辩终于结束了，我刚从教室出来”。将三种回应偏好与是否附带本人感受及偏好交叉组合，在选活动前检查网关构造的六份模型请求。外部模型由固定回复替代。
+
+允许附带时，“先听我说”包含 11 类、22 个示范，省去表~\ref{tab:supportguide}末两类。其余两种模式均包含 13 类、26 个示范，偏好字段不同。关闭附带后，三组均不传入“紧张”，偏好统一为一般对话，仍提供 26 个示范。六组中示范只出现在系统提示，发言正文均未改变。
+
+\keyterm{固定偏好，改变情绪方向}
+2026 年 12 月 18 日的 DeepSeek 联测使用同一句虚构发言，均设为倾听、无分歧、无历史，仅改变情绪方向。偏负向时，模型询问发言者此刻的感受。偏正向时，回复以“先松口气吧”收尾。每种条件仅生成一次，无法排除采样波动，也无法评价回应效果。
+
+\subsubsection{推荐优先级与活动改选对照}\label{sec:choicecheck}
+
+\keyterm{规则执行与活动改变}
+选取三种融合方向、十种预设感受、一个自定义描述、暂缓判断和空输入，共 16 种推荐依据。对每种依据，档案偏好和本次手选均可留空或指定三种活动之一。逐一调用推荐函数并创建练习会话，$16\times4\times4=256$ 组均符合\nref{eq:priority}。其中 192 组由手选决定，48 组由档案偏好决定，16 组沿用默认映射。
+
+\begin{figure}[!htb]
+ \paperdiagram{activity-change}
+ \caption{撤去一项选择后活动改变的组合数。每格固定档案偏好与本次手选，遍历 16 种推荐依据。有手选时仅撤去手选，否则撤去档案偏好。左上角没有可撤去的设置。}
+ \label{fig:activitychange}
+\end{figure}
+
+撤去最高优先项并重新创建会话（图~\ref{fig:activitychange}）。撤去手选使 192 组中的 128 组改变活动。无手选时，撤去档案偏好使 48 组中的 32 组改变活动。两者均占三分之二，因为枚举的三项活动恰有一项与回退结果相同。这一比例由实验设计决定，不能预测用户改选的频率。
+
+\begin{figure*}[!t]
+ \paperdiagram{practice-paths}
+ \caption{同一 C2 摘要下的三次独立回放。每列上方为启动前的选择区，下方为练习中的操作区。\textbf{a}，确认偏负向。\textbf{b}，自述紧张。\textbf{c}，保留紧张自述，改选任务拆解。右下方显示暂停指令与本地提示。}
+ \label{fig:practicepaths}
+\end{figure*}
+
+\keyterm{从同一识别结果到三种练习}
+用图~\ref{fig:replayRfour}的构造分数生成 C2 摘要，在桌面端以临时档案、自动推荐与本地引导回放。确认偏负向时，系统推荐声音休息。改报紧张后，首选变为感官引导。图~\ref{fig:practicepaths}（a）与（b）都关闭了声音，前者允许安静休息，后者仍以文字引导用户观察身边物体的颜色。
+
+图~\ref{fig:practicepaths}（b）与（c）的感受同为紧张。手选任务拆解后，标题变为“自选练习”。感官引导仍排在首位，选中框移至任务拆解，分别对应系统推荐与本轮选择。
+
+\keyterm{练习启动后的操作边界}
+表~\ref{tab:regtrace}追踪图~\ref{fig:practicepaths}（c）的模拟答辩过程。“再小一点”只替换第 2 步。“暂停”停止计时，步骤与版本号不变。复测后点选“再试一次”，系统重新推荐感官引导，说明手选只对本轮生效。
+
+\begin{table}[!htb]
+ \centering
+ \caption{同一轮模拟答辩的操作与状态。$k$ 从 0 起计，$v$ 为会话版本。“再试一次”返回准备页，尚未创建新会话。}
+ \label{tab:regtrace}
+ \small\setlength{\tabcolsep}{2.3pt}\renewcommand{\arraystretch}{1.15}
+ \begin{tabularx}{\columnwidth}{@{}l c c Y@{}}
+ \toprule
+ 输入或操作 & 阶段 & $(k,v)$ & 可核对的变化\\
+ \midrule
+ 自述紧张 & $Q$ & --- & $B$ 改为 $G$\\
+ 手选 $K$，前测 6 & $Q$ & --- & 保留紧张自述\\
+ 开始 & $E_0$ & $(0,1)$ & 显示第 1 步\\
+ 下一步 & $E_0$ & $(1,2)$ & 第 1 步完成\\
+ 再小一点 & $E_0$ & $(1,3)$ & 替换第 2 步\\
+ 暂停后继续 & $E_1\!\to\!E_0$ & $(1,3)$ & 步骤不变\\
+ 跳过 & $E_0$ & $(2,4)$ & 第 2 步跳过\\
+ 结束并复测 & $A$ & $(2,5)$ & 第 3 步未标完成\\
+ 4 分，有帮助 & $R$ & $(2,5)$ & 追问有用之处\\
+ 再试一次 & $Q$ & --- & 重选 $G$，前测空\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+结算时记录版本为 5，未附原摘要。第 1 步确认完成，第 2 步跳过，第 3 步未处理。“已结束”仅表示会话结算。第~\ref{sec:testcases}~节另以 10 组操作核验摘要保留条件，并以原片验证跨模块传递。
+
+\subsubsection{双重反馈的复测回放与判据消融}\label{sec:reviewcheck}
+
+\keyterm{评分与体验的独立输入}
+图~\ref{fig:practiceassess}中，系统带入前测 6 分，后测 4 分和“有帮助”需分别选择。分开记录使系统能够识别评分下降却感到不适的情况。
+
+\begin{figure}[!htb]
+ \centering
+ \includegraphics[width=.77\columnwidth]{figures/gyty-practice-assess.png}
+ \caption{桌面端复测页。深色底标记后测评分，绿色选框标记本轮体验。两项均由脚本选定。}
+ \label{fig:practiceassess}
+\end{figure}
+
+\keyterm{可结算输入的穷举回放}
+在 Node.js 中以简化控件调用调节页函数，每组新建任务拆解会话，结束后核对评分、体验与提示。0 分有效，跳过时不计算分差。540 组结果均符合\nref{eq:reviewcount}（表~\ref{tab:regreview}）。
+
+\begin{table}[!htb]
+ \centering
+ \caption{复测分支的推导与回放。每组只计入一种提示。}
+ \label{tab:regreview}
+ \small\setlength{\tabcolsep}{3pt}\renewcommand{\arraystretch}{1.16}
+ \begin{tabularx}{\columnwidth}{@{}Y c r r@{}}
+ \toprule
+ 结果页提示 & 计算方法 & 推导 & 回放\\
+ \midrule
+ 跳过比较 & $12$ & 12 & 12\\
+ 优先暂停 & $132+3\times55$ & 297 & 297\\
+ 追问有用之处 & $132-55$ & 77 & 77\\
+ 继续聊或换方法 & $2(132-55)$ & 154 & 154\\
+ \midrule
+ 合计 & $12\times45$ & 540 & 540\\
+ \bottomrule
+ \end{tabularx}
+\end{table}
+
+\begin{figure*}[!t]
+ \paperdiagram{practice-replies}
+ \caption{任务拆解结束后的结果页与本地回复。上方为两次评分及本轮体验，下方为对话原文。以图~\ref{fig:practiceassess}的输入（\textbf{a}）为参照，分别改变体验（\textbf{b}）或后测评分（\textbf{c}）。截图来自实际程序，输入由脚本设定。}
+ \label{fig:practicereplies}
+\end{figure*}
+
+\keyterm{同一练习下的三组界面对照}
+选取三组输入，在桌面端按表~\ref{tab:regtrace}回放，复测前的操作完全相同。图~\ref{fig:practicereplies}（a）与（b）都从 6 分降至 4 分。选择“有帮助”时，系统追问具体有用之处。改选“更不舒服”后，系统仍显示两分的降幅，同时建议先放下练习。
+
+图~\ref{fig:practicereplies}（c）仍选“有帮助”，但评分从 6 分升至 7 分，也会收到暂停建议。此时练习已结束，建议仅以对话形式给出。图~\ref{fig:practicepaths}（c）中用户发出的“暂停”才会停止计时。
+
+\keyterm{单一判据会漏掉哪些暂停提示}
+对 528 组未跳过的输入，分别只保留\nref{eq:reviewpause}的一项判据（图~\ref{fig:pauseablation}）。评分上升和明确不适分别触发 220 次和 132 次提示，其中 55 组同时满足两项。合并后共 $220+132-55=297$ 次，与\nref{eq:pausecount}一致。
+
+\begin{figure}[!htb]
+ \paperdiagram{pause-ablation}
+ \caption{在同一批复测输入上分别移除一项暂停判据。各段区分仅评分上升、两项同时满足和仅报告不适。计数不含跳过复测的 12 组。}
+ \label{fig:pauseablation}
+\end{figure}
+
+只看评分会遗漏 77 组明确报告不适的输入，其中 55 组评分下降，如图~\ref{fig:practicereplies}（b）所示，另有 11 组持平、11 组缺前测。只看主观体验则会遗漏 165 组困扰上升但未选择“更不舒服”的输入，图~\ref{fig:practicereplies}（c）即为一例。“遗漏”以完整规则为参照。
+
+界面回放未另计样本。$297/540$ 不能解释为用户不适率，表~\ref{tab:regtrace}中的两分降幅也不能归因于练习。
