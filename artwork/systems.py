@@ -212,7 +212,62 @@ def runtime(s):
         a.left(31,cy,f'{lab}中位数  {median:.0f}     第 95 百分位  {tail:.0f}',6.9,TD if c==T else INK)
 
 
-@figure(60,'tradeoff',219)
+@figure(60,'author-observation',343,True)
+def author_observation(s):
+    """Saved frames, RMS from the same utterance, and the original C2 readout."""
+    a,c=s.row(widths=[315,170],gap=10)
+    a.label('作者本人出镜与同期录音','各段声幅使用同一刻度')
+    c.label('现场逐句记录','原始界面局部')
+    a.txt(19,25,'发言',7,GRAY)
+    for j in range(3):
+        a.txt(68+56*j,25,f'{25*(j+1)}%',7,GRAY)
+    a.txt(266,25,'均方根幅度',7,GRAY)
+    c.txt(85,25,'起始时刻、转写与 C2 方向',7,GRAY)
+    energy=json.loads((IMAGE/'on-camera'/'rms.json').read_text(encoding='utf8'))
+    assert [len(v) for v in energy]==[94,101,111,96]
+    for i,data in enumerate(energy):
+        assert min(data)>=0 and max(data)<.30
+        y=39+77*i
+        for p in (a,c):
+            p.seg(1,y-3,p.w-1,y-3,LIGHT,.5)
+        a.txt(18.5,y+26,f'第 {i+1} 段',7.55,INK,bold=True)
+        a.txt(18.5,y+41,f'{.032*len(data):.3f} s',6.85,GRAY)
+        for j in range(3):
+            a.photo(41+56*j,y,54,69,f'on-camera/take{i+1}-q{j+1}.png')
+        # The four envelopes use identical time and amplitude scales.
+        xpos=lambda t: 235.5+21.2*t
+        ypos=lambda v: y+53-157*v
+        for v in [0,.15,.30]:
+            a.right(232.5,ypos(v),f'{v:g}',6.1,GRAY)
+            a.seg(xpos(0),ypos(v),xpos(3.6),ypos(v),LIGHT,.48)
+        for sec in range(4):
+            a.seg(xpos(sec),ypos(0),xpos(sec),ypos(.3),LIGHT,.4,DOT)
+            a.txt(xpos(sec),y+62,'3 s' if sec==3 else str(sec),6.4,GRAY)
+        path=[(xpos((j+.5)*.032),ypos(v)) for j,v in enumerate(data)]
+        a.poly([(xpos(0),ypos(0)),*path,(xpos(.032*len(data)),ypos(0))],PALE)
+        a.line(path,TD,.70)
+        c.photo(0,y-1,170,71,f'on-camera/take{i+1}-result.png')
+
+
+@figure(61,'author-feedback',303,True)
+def author_feedback(s):
+    """Unaltered interface regions from the file replay and the feedback example."""
+    a,b=s.row(gap=15,h=149)
+    c,d=s.row(gap=15,y=155,h=148)
+    a.label('从默认建议到本人自述','偏负向判断保留')
+    b.label('查看推荐依据','以本人填写的感受为准')
+    c.label('启动感官引导','第一步')
+    d.label('提前结束并复测','操作示例')
+    a.photo(1,32,58,50,'on-camera/default.png')
+    a.photo(0,98,60,32,'on-camera/report.png')
+    a.seg(64,29,64,136,LIGHT,.55)
+    a.photo(69,26,171,113,'on-camera/state.png')
+    b.photo(1,16,238,133,'on-camera/reason.png')
+    c.photo(14,15,212,132,'on-camera/prompt.png')
+    d.photo(34,15,172,132,'on-camera/rating.png')
+
+
+@figure(62,'tradeoff',219)
 def tradeoff(s):
     a,b=s.column(gap=12,y=19)
     overlay=s.layer()
@@ -224,7 +279,7 @@ def tradeoff(s):
     for i,(p,title,k) in enumerate([(a,'历史五套',20),(b,'EmotionTalk 复测',4)]):
         p.label(title,f'{k} 组')
         for j,(name,nums) in enumerate(zip(['对 L   准确率','对 L   Macro-F1','对 C   准确率','对 C   Macro-F1'],groups[i*4:i*4+4])):
-            assert sum(nums)==k and [v for v in nums if v]==DATA['60'][4*i+j][1:]
+            assert sum(nums)==k and [v for v in nums if v]==DATA['62'][4*i+j][1:]
             y=25+j*19.8
             p.left(1.6,y,name,6.85)
             u=64
