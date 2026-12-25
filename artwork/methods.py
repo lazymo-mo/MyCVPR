@@ -153,26 +153,37 @@ def head(s):
     a.node(2,131,232,23,'4,100 维向量 h        →        线性变换        →        H 的三类分数',mode='on',heavy=True)
 
 
-@figure(14,'head-select',130)
+@figure(14,'head-select',151,True)
 def head_select(s):
-    a=s.panel()
-    values=np.array([[41.065,42.905,43.258,42.259],[39.530,39.507,41.691,40.179],
-                     [43.282,42.669,40.673,39.426],[43.255,39.136,36.708,32.501]])
-    a.title('开发集 Macro-F1（%）')
-    a.right(216,7,'正则化参数',6.9,GRAY)
-    a.txt(227,7,'$C_H$',7.8)
-    xs=[76,121,166,211]
-    a.left(2,25,'输入组合',6.8,GRAY)
-    for x,c in zip(xs,[.002,.01,.05,.25]): a.txt(x,25,c,7,bold=True)
-    for i,lab in enumerate(['仅融合块','三单模态块','全部四块','四块加约束']):
-        y=44+23.5*i
-        a.left(2,y,lab,6.97,TD if i==2 else INK,bold=i==2)
-        for k,(x,v) in enumerate(zip(xs,values[i])):
-            best=np.argmax(values[i])==k
-            pick=v==values.max()
-            a.rect(x-21.35,y-10.5,42.7,21,TD if pick else tint(T,.04+.35*(v-32)/12),
-                   EDGE if best and not pick else 'none',.92)
-            a.txt(x,y,f'{v:.3f}',7.45,WHITE if pick else INK,bold=best)
+    import json
+    data=json.loads((ROOT/'artwork'/'branch-selection.json').read_text(encoding='utf-8'))['H']
+    labels={'fused':'仅融合块','unimodal':'三单模态块','all':'全部四块','all_consistency_0.2':'四块加约束'}
+    base,expanded=(np.asarray(data[n]) for n in ('156','312'))
+    assert base.shape==expanded.shape==(len(labels),len(data['C_H']))
+    assert set(labels)==set(data['rows'])
+    panels=s.row(2,gap=15)
+    xs=[76,122,168,214]
+    for a,values,title in zip(panels,(base,expanded),('初始训练集 · 156 段','扩充训练集 · 312 段')):
+        a.label(title,'开发集 Macro-F1（%）')
+        a.left(2,25,'特征',6.9,GRAY)
+        a.txt(42,25,'$C_H$',7.9,GRAY)
+        for x,c in zip(xs,data['C_H']): a.txt(x,25,c,7.15,bold=True)
+        for i,row in enumerate(data['rows']):
+            y=44+22*i
+            chosen=values[i].max()==values.max()
+            a.left(2,y,labels[row],7.0,TD if chosen else INK,bold=chosen)
+            for k,(x,v) in enumerate(zip(xs,values[i])):
+                best=np.argmax(values[i])==k
+                pick=chosen and best
+                a.rect(x-21.6,y-9.6,43.2,19.2,TD if pick else tint(T,.04+.35*(v-32)/12),
+                       EDGE if best and not pick else 'none',.88)
+                a.txt(x,y,f'{v:.3f}',7.4,WHITE if pick else INK,bold=best)
+        a.seg(2,126,236,126,LIGHT,.6)
+    panels[0].left(2,139,'固定全部四块，比较扩充前后的差值（百分点）',7.05,GRAY)
+    panels[1].left(2,139,'四块差值',7,TD,bold=True)
+    delta=(expanded-base)[data['rows'].index('all')]
+    for x,v in zip(xs,delta):
+        panels[1].txt(x,139,f'{v:+.3f}',7.45,TD if v>=0 else RD,bold=True)
 
 
 @figure(15,'teacher-path',197,True)
