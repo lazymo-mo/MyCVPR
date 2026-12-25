@@ -2,7 +2,9 @@
 % 对应 emotion_assistant/c2/decision.py 和 frozen/light_mer_directional.py。
 \section{基于多模型共识与条件复核的\texorpdfstring{\newline}{ }C2 情绪识别算法}\label{sec:c2}
 
-C2 以复合教师 T 的判断为起点，将改判分为候选生成与风险复核两个阶段。候选生成要求冻结的 Light-MER 直接读出 L 与线性分类头 H 支持同一替代类别，且 H 与 T 的等权融合仍支持该类别。共识方案 B 据此筛选候选。原融合算法 C 对转向中性的候选进行复核，C2 进一步检验缺音频时的决策稳定性与负向转正向的预期收益。图~\ref{fig:c2modules}展示各分支的特征来源，图~\ref{fig:decision}给出复核顺序与返回条件。
+本文在冻结的 Light-MER 上增加分类与决策模块。原始读出 L 既是实验主基线，也参与每次改判的候选筛选。线性头 H 复用同一主干的中间表征，复合教师 T 则独立提取互补特征，给出推理初判（图~\ref{fig:c2modules}）。
+
+共识方案 B 仅在 L、H 及 H 与 T 的等权融合结果 HT 一致支持另一类别时提出改判。原算法 C 复核转向中性的候选，C2 进一步检验缺音频时的稳定性与负向转正向的预期收益。图~\ref{fig:decision}给出复核顺序与返回条件。
 
 \begin{figure*}[!t]
  \paperdiagram{c2-modules}

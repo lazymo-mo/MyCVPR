@@ -81,19 +81,61 @@ def protocol(s):
         p.txt(p.w/2,137,bottom,6.8)
 
 
-@figure(6,'route',150)
+@figure(6,'route',215,True)
 def route(s):
-    a,b=s.row(gap=14,h=116)
-    a.label('Light-MER 增强研究')
-    b.label('交互与调节研究')
-    for p,items in [(a,['冻结主干，测量基准 L','接入教师，设计共识复核','核对缺失与转写的影响']),
-                    (b,['区分识别、自述与偏好','定义操作与状态变化','纠错、调整与授权测试'])]:
-        for i,t in enumerate(items):
-            y=21+34*i
-            p.node(1,y,p.w-2,22,t,mode='on' if i==1 else '')
-            p.to(p.w/2,y+22,p.w/2,y+34,EDGE)
+    # L and H are two readouts of the same encoder. T has its own input path.
+    a,b=s.row(gap=23,h=215)
+    a.label('Light-MER 增强研究','同一语段的三路判断')
+    b.label('反馈驱动的情绪调节','由用户决定是否采用识别结果')
+    a.rect(1,21,109,78,WHITE,LIGHT,.7)
+    a.rect(1.4,21.4,108.2,17.5,WASH)
+    a.txt(55.5,30,'冻结 Light-MER 主干',7.3,INK,bold=True)
+    a.txt(14,52,'L',8.4,INK,bold=True)
+    a.left(25,52,'标签词元读出（主基线）',7)
+    a.seg(7,64,104,64,LIGHT,.6)
+    a.rect(1.4,64.4,108.2,34.2,FOG)
+    a.txt(14,81,'H',8.4,BD,bold=True)
+    a.left(25,75,'冻结特征线性分类头',7.0,BD,bold=True)
+    a.left(25,87,'4,100 维输入，三分类',6.9)
+    a.rect(1,112,109,77,PALE,T,.7)
+    a.txt(55.5,124,'T   复合教师',7.7,TD,bold=True)
+    a.txt(55.5,142,'大模型表征与桌面特征\n7 种组合，14 个分类头',7,leading=11)
+    a.seg(10,158,101,158,TM,.55)
+    a.txt(55.5,173,'按可用模态选取一对分类头\n加权融合，形成初判',6.95,TD,leading=11)
+    a.rect(132,21,103,121,WHITE,T,.73)
+    a.rect(132.4,21.4,102.2,18.6,PALE)
+    a.txt(183.5,31,'C2   共识与条件复核',7.4,TD,bold=True)
+    a.txt(183.5,49,'筛选改判候选',7.2,INK,bold=True)
+    a.txt(183.5,62,'L、H、HT 支持同一新类别',7)
+    a.txt(183.5,74,'HT 为 H 与 T 的等权融合',6.75,TD)
+    a.to(183.5,83,183.5,92,T,.77)
+    a.txt(183.5,100,'按条件复核',7.2,INK,bold=True)
+    a.txt(183.5,120,'转向中性、缺音频\n负向转正向',7,leading=11.5)
+    for y in (52,81,150.5):
+        a.seg(110,y,121,y,EDGE,.76)
+    a.seg(121,52,121,150.5,EDGE,.76)
+    a.mark(121,81,EDGE,1.16)
+    a.to(121,67,132,67,EDGE,.83)
+    a.mark(121,67,EDGE,1.16)
+    a.to(183.5,142,183.5,155,T,.83)
+    a.node(132,155,103,34,'保留初判或改判','形成语段识别摘要','on',heavy=True,fs=7.2,lead=11.8)
+    # The arrow carries the selected utterance summary. Self-report can bypass it.
+    b.node(1,21,111,34,'核对识别摘要','确认、纠正或忽略','open',heavy=True,fs=7.25,lead=12)
+    b.node(124,21,111,34,'直接自述感受','可跳过音视频识别','open',heavy=True,fs=7.25,lead=12)
     c=s.layer()
-    c.node(1,123,s.w-2,24,'端到端验证     核对发言、识别摘要、练习与反馈记录',mode='focus',heavy=True)
+    c.arrow([(235,172),(247.5,172),(247.5,38),(260,38)],T,.9)
+    for x in (56.5,179.5):
+        b.to(x,55,x,67,T,.78)
+    b.node(1,67,234,33,'活动推荐与改选','按感受与偏好推荐，优先采用用户本次选择','on',fs=7.4,heavy=True,lead=12)
+    b.to(118,100,118,112,T,.78)
+    b.node(1,112,234,33,'练习执行与局部修订','允许暂停或细化任务，保留已完成与已跳过的步骤','on',fs=7.4,heavy=True,lead=12)
+    b.to(118,145,118,157,T,.78)
+    b.node(1,157,234,32,'复测与后续回应','困扰评分上升或自述更不舒服时，优先建议暂停','on',fs=7.4,heavy=True,lead=12)
+    for p,text in [(a,'以 L 为基准，同片检验教师与复核的作用'),
+                   (b,'固定识别摘要，分别核对建议、实际活动与复测提示')]:
+        p.seg(1,197,235,197,LIGHT,.6)
+        p.left(2,206,'验证',6.9,TD,bold=True)
+        p.left(25,206,text,6.9)
 
 
 def icon(a,x,y,kind,c):
